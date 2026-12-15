@@ -1,6 +1,6 @@
 local __ok, __err = xpcall(function()
 --[[
-	AHK SKIL v2 (Mobile)  |  Flags, Skin, FZ/FC, Mods, AHK SKIL, Macro, Fontes, Botoes
+	LEGIT v2 (Mobile)  |  Legit, FZ/FC, Macro, Movimento, Glitches, Skin, Fontes, Mods, Flags, Config
 	LocalScript / executor de cliente.
 	Arquivos criados na pasta "workspace/AHKSkil": hotkey.txt, fonts.txt, profiles.json, ahk_*.json
 ]]
@@ -15,11 +15,11 @@ local Stats = game:GetService("Stats")
 local Lighting = game:GetService("Lighting")
 local GuiService = game:GetService("GuiService")
 local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 local genv = (getgenv and getgenv()) or _G
 
--- reexecucao: limpa a instancia anterior
 if genv.AHKSkilCleanup then pcall(genv.AHKSkilCleanup) end
 
 local BG_URL = "https://i.ibb.co/S7KSH0Nb/484875eff7636b4cf2a572a7c392ee21.jpg"
@@ -41,12 +41,14 @@ local function bind(sig, fn)
 end
 
 local function onCleanup(fn) Cleanups[#Cleanups + 1] = fn end
-
 local function trim(s) return (tostring(s or ""):match("^%s*(.-)%s*$")) end
 
 local function new(class, props, parent)
 	local o = Instance.new(class)
-	for k, v in pairs(props or {}) do local okp, ep = pcall(function() o[k] = v end); if not okp then warn("AHK new " .. class .. "." .. tostring(k) .. ": " .. tostring(ep)) end end
+	for k, v in pairs(props or {}) do
+		local okp, ep = pcall(function() o[k] = v end)
+		if not okp then warn("AHK new " .. class .. "." .. tostring(k) .. ": " .. tostring(ep)) end
+	end
 	if parent then o.Parent = parent end
 	return o
 end
@@ -59,7 +61,6 @@ local function tween(o, t, goal)
 	TweenService:Create(o, TweenInfo.new(t, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goal):Play()
 end
 
--- tema
 local C = {
 	bg = Color3.fromRGB(12, 12, 17), side = Color3.fromRGB(16, 16, 23), card = Color3.fromRGB(21, 21, 30),
 	border = Color3.fromRGB(38, 38, 54), accent = Color3.fromRGB(139, 92, 246), accent2 = Color3.fromRGB(168, 120, 250),
@@ -76,7 +77,6 @@ local function txt(parent, str, size, col, font, props)
 	return l
 end
 
--- arquivos (executor)
 local DIR = "AHKSkil"
 local function ensureDir()
 	pcall(function()
@@ -88,8 +88,7 @@ local function readF(name)
 		if readfile and isfile and isfile(DIR .. "/" .. name) then return readfile(DIR .. "/" .. name) end
 		return nil
 	end)
-	if ok then return r end
-	return nil
+	return ok and r or nil
 end
 local function writeF(name, content)
 	ensureDir()
@@ -101,26 +100,23 @@ local function readRoot(name)
 		if readfile and isfile and isfile(name) then return readfile(name) end
 		return nil
 	end)
-	if ok then return r end
-	return nil
+	return ok and r or nil
 end
 local function writeRoot(name, content) return pcall(function() writefile(name, content) end) end
 
--- registro de mensagens (aparece na aba Config)
 local LogLines = {}
 local LogHook = nil
 local function Log(msg)
 	LogLines[#LogLines + 1] = os.date("%H:%M:%S") .. "  " .. tostring(msg)
 	while #LogLines > 8 do table.remove(LogLines, 1) end
-	pcall(warn, "[AHK] " .. tostring(msg))
+	pcall(warn, "[LEGIT] " .. tostring(msg))
 	if LogHook then LogHook(table.concat(LogLines, "\n")) end
 end
 
 -- ==========================================================
--- PERFIS (config salva em arquivo)
+-- PERFIS
 -- ==========================================================
 local Store = {profiles = {Default = {}}, order = {"Default"}, current = "Default", dirty = false}
-
 do
 	local raw = readF("profiles.json")
 	if raw then
@@ -142,8 +138,7 @@ do
 end
 function Store.get(key)
 	local p = Store.profiles[Store.current]
-	if p then return p[key] end
-	return nil
+	return p and p[key] or nil
 end
 function Store.set(key, v)
 	local p = Store.profiles[Store.current]
@@ -205,7 +200,6 @@ task.spawn(function()
 	if ok and asset and BG.Parent then BG.Image = asset end
 end)
 
--- arrastar (botoes pequenos, toque sem arrastar = acao)
 local function makeDrag(obj, onTap, target)
 	target = target or obj
 	local dragging, moved, dStart, sPos = false, false, nil, nil
@@ -233,15 +227,14 @@ local function makeDrag(obj, onTap, target)
 	end)
 end
 
--- ===== sidebar =====
 local Side = new("Frame", {Size = UDim2.new(0, SIDE_W, 1, 0), BackgroundColor3 = C.side, BorderSizePixel = 0, ZIndex = 2}, Main)
 new("Frame", {Size = UDim2.new(0, 1, 1, 0), Position = UDim2.new(1, -1, 0, 0), BackgroundColor3 = C.border,
 	BorderSizePixel = 0, ZIndex = 3}, Side)
 local logoBox = new("Frame", {Size = UDim2.fromOffset(32, 32), Position = UDim2.fromOffset(12, 12),
 	BackgroundColor3 = C.accent, BorderSizePixel = 0, ZIndex = 3}, Side)
 round(logoBox, 8)
-txt(logoBox, "A", 16, Color3.new(1, 1, 1), F_BOLD, {Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4})
-txt(Side, "AHK SKIL", 14, C.text, F_BOLD, {Size = UDim2.new(1, -56, 0, 16), Position = UDim2.fromOffset(52, 12), ZIndex = 3})
+txt(logoBox, "L", 16, Color3.new(1, 1, 1), F_BOLD, {Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4})
+txt(Side, "LEGIT", 14, C.text, F_BOLD, {Size = UDim2.new(1, -56, 0, 16), Position = UDim2.fromOffset(52, 12), ZIndex = 3})
 txt(Side, "mobile  v2", 10, C.dim, F_REG, {Size = UDim2.new(1, -56, 0, 12), Position = UDim2.fromOffset(52, 30), ZIndex = 3})
 
 local Nav = new("ScrollingFrame", {Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, -1, 1, -58),
@@ -250,7 +243,6 @@ local Nav = new("ScrollingFrame", {Position = UDim2.fromOffset(0, 54), Size = UD
 new("UIListLayout", {Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder}, Nav)
 new("UIPadding", {PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingBottom = UDim.new(0, 8)}, Nav)
 
--- ===== area de conteudo =====
 local Content = new("Frame", {Position = UDim2.fromOffset(SIDE_W, 0), Size = UDim2.new(1, -SIDE_W, 1, 0),
 	BackgroundTransparency = 1, ZIndex = 2}, Main)
 local Top = new("Frame", {Size = UDim2.new(1, 0, 0, 44), BackgroundTransparency = 1, ZIndex = 3}, Content)
@@ -258,7 +250,7 @@ local Pages = new("Frame", {Position = UDim2.fromOffset(0, 44), Size = UDim2.new
 	BackgroundTransparency = 1, ZIndex = 2}, Content)
 
 local DragArea = new("Frame", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 3}, Top)
-do -- arrastar a janela pela barra superior
+do
 	local dragging, dStart, sPos = false, nil, nil
 	bind(DragArea.InputBegan, function(i)
 		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
@@ -277,7 +269,6 @@ do -- arrastar a janela pela barra superior
 	end)
 end
 
--- ===== popup flutuante (dropdowns / perfis) =====
 local Overlay = new("Frame", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 100, Visible = false}, Gui)
 local Catcher = new("TextButton", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", ZIndex = 100,
 	AutoButtonColor = false}, Overlay)
@@ -295,7 +286,6 @@ function Popup.close()
 end
 Catcher.MouseButton1Click:Connect(Popup.close)
 
--- anchor: GuiObject onde o menu abre | options: lista de textos | onPick(texto, indice)
 function Popup.show(anchor, options, current, onPick, minWidth)
 	for _, c in ipairs(Pop:GetChildren()) do
 		if c:IsA("TextButton") then c:Destroy() end
@@ -332,7 +322,7 @@ end
 -- ABAS / SECOES / CONTROLES
 -- ==========================================================
 local Tabs, TabOrder = {}, {}
-local Controls = {}      -- key -> {Set = fn, default = v}
+local Controls = {}
 local navOrder = 0
 local currentTab = nil
 
@@ -346,7 +336,7 @@ local SearchHook = nil
 local function setTab(name)
 	Popup.close()
 	local prev = Tabs[currentTab]
-	if prev then -- desfaz o filtro de busca da aba anterior
+	if prev then
 		for _, r in ipairs(prev.rows) do
 			r.row.Visible = true
 			r.sec.holder.Visible = true
@@ -379,7 +369,7 @@ end
 local function callChange(o, v)
 	if o.onChange then
 		local ok, e = pcall(o.onChange, v)
-		if not ok then warn("[AHK SKIL] " .. tostring(o.label or o.key) .. ": " .. tostring(e)) end
+		if not ok then warn("[LEGIT] " .. tostring(o.label or o.key) .. ": " .. tostring(e)) end
 	end
 end
 
@@ -549,7 +539,6 @@ function Section:Dropdown(o)
 	return obj
 end
 
--- tecla atribuivel (pilula escura)
 local KeyBinds = {}
 local listeningKB = nil
 function Section:Keybind(o)
@@ -596,7 +585,7 @@ function Section:Button(o)
 	b.MouseButton1Click:Connect(function()
 		if o.onClick then
 			local ok, e = pcall(o.onClick)
-			if not ok then warn("[AHK SKIL] " .. tostring(o.label) .. ": " .. tostring(e)) end
+			if not ok then warn("[LEGIT] " .. tostring(o.label) .. ": " .. tostring(e)) end
 		end
 	end)
 	local obj = {btn = b}
@@ -676,7 +665,7 @@ local function addTab(name, icon)
 end
 
 -- ==========================================================
--- BARRA SUPERIOR: perfis + busca + janela
+-- BARRA SUPERIOR
 -- ==========================================================
 local profBtn = new("TextButton", {Size = UDim2.fromOffset(150, 28), Position = UDim2.fromOffset(12, 8),
 	BackgroundColor3 = C.ctrl, Text = "", AutoButtonColor = false, ZIndex = 4}, Top)
@@ -751,7 +740,6 @@ end
 bind(searchBox:GetPropertyChangedSignal("Text"), applySearch)
 SearchHook = applySearch
 
--- perfis
 local function refreshProfile() profLbl.Text = "Perfil: " .. Store.current end
 local function loadProfile(name)
 	Store.current = name
@@ -800,7 +788,6 @@ renameBox.FocusLost:Connect(function()
 end)
 refreshProfile()
 
--- teclas atribuiveis (rebind + disparo)
 bind(UIS.InputBegan, function(i)
 	if i.UserInputType ~= Enum.UserInputType.Keyboard then return end
 	if listeningKB then
@@ -820,13 +807,12 @@ bind(UIS.InputBegan, function(i)
 	end
 end)
 
--- botao flutuante que abre/fecha a janela
 local Open = new("ImageButton", {Size = UDim2.fromOffset(60, 60), Position = UDim2.fromScale(0.03, 0.2),
 	BackgroundColor3 = Color3.fromRGB(14, 14, 18), Image = "", ScaleType = Enum.ScaleType.Crop,
 	AutoButtonColor = false, ZIndex = 60}, Gui)
 round(Open, 30)
 stroke(Open, Color3.fromRGB(235, 235, 245), 2)
-txt(Open, "AHK", 13, C.text, F_BOLD, {Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 61})
+txt(Open, "LEGIT", 12, C.text, F_BOLD, {Size = UDim2.fromScale(1, 1), TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 61})
 task.spawn(function()
 	local ok, asset = pcall(function()
 		writefile("ahk_btn.jpg", game:HttpGet(BTN_URL))
@@ -837,7 +823,7 @@ end)
 makeDrag(Open, function() Main.Visible = not Main.Visible; Popup.close() end)
 
 -- ==========================================================
--- INFRA DE ENTRADA: trava, gatilhos, botoes aprendidos, envio
+-- INFRA DE ENTRADA
 -- ==========================================================
 local Cfg = {sendMode = "Auto", waitEquip = 0.12, soruWait = 0.25, soruMove = true, faceCam = false}
 
@@ -865,7 +851,6 @@ bind(UIS.InputBegan, function()
 	if not Synth.active() then Lock.lastInput = os.clock() end
 end)
 
--- ---------- gatilhos ----------
 local Triggers = {handlers = {}, last = {}}
 function Triggers.on(fn) Triggers.handlers[#Triggers.handlers + 1] = fn end
 function Triggers.fire(name, src)
@@ -873,7 +858,6 @@ function Triggers.fire(name, src)
 	local now = os.clock()
 	if Triggers.last[name] and now - Triggers.last[name] < 0.25 then return end
 	Triggers.last[name] = now
-	Log("gatilho " .. name .. " (" .. tostring(src) .. ")")
 	for _, h in ipairs(Triggers.handlers) do
 		task.spawn(function()
 			local ok, e = pcall(h, name, src)
@@ -919,10 +903,7 @@ if hookmetamethod and getnamecallmethod and not genv.AHKSkilHook3 then
 	end)
 end
 
--- ---------- botoes de skill aprendidos (celular) ----------
 local SKILL_NAMES = {"Z", "X", "C", "V", "F", "Soru", "One", "Two", "Three", "Four"}
-local SKILL_LABEL = {Z = "Z", X = "X", C = "C", V = "V", F = "F", Soru = "Soru", One = "Slot 1", Two = "Slot 2",
-	Three = "Slot 3", Four = "Slot 4"}
 local SKILL_CANON = {}
 for _, n in ipairs(SKILL_NAMES) do SKILL_CANON[string.lower(n)] = n end
 SKILL_CANON["1"], SKILL_CANON["2"], SKILL_CANON["3"], SKILL_CANON["4"] = "One", "Two", "Three", "Four"
@@ -935,8 +916,7 @@ for _, n in ipairs(SKILL_NAMES) do
 end
 
 local function pathOf(o)
-	local p = {}
-	local cur = o
+	local p, cur = {}, o
 	while cur and cur ~= PlayerGui and cur ~= game do
 		table.insert(p, 1, cur.Name)
 		cur = cur.Parent
@@ -951,13 +931,6 @@ local function resolvePath(path)
 	end
 	return cur
 end
-local function shortPath(path)
-	if not path then return "?" end
-	local n = #path
-	if n <= 3 then return table.concat(path, "/") end
-	return ".../" .. table.concat(path, "/", n - 2, n)
-end
-
 local function attachSlot(name)
 	local s = Skills.slots[name]
 	for _, c in ipairs(s.conns) do c:Disconnect() end
@@ -974,85 +947,12 @@ local function attachSlot(name)
 		s.conns[#s.conns + 1] = o.MouseButton1Down:Connect(fire)
 	end
 end
-
-function Skills.hitTest(pos)
-	local inset = GuiService:GetGuiInset()
-	local out, seen = {}, {}
-	for _, y in ipairs({pos.Y, pos.Y - inset.Y}) do
-		for _, o in ipairs(PlayerGui:GetGuiObjectsAtPosition(pos.X, y)) do
-			if not seen[o] and not o:IsDescendantOf(Gui) then
-				seen[o] = true
-				out[#out + 1] = o
-			end
-		end
-	end
-	return out
-end
-
 function Skills.stopLearning()
 	for _, c in ipairs(Skills.learnConns) do c:Disconnect() end
 	Skills.learnConns = {}
 	Skills.learning = nil
 	Skills.learnToken = Skills.learnToken + 1
 end
-
-function Skills.finish(o)
-	local name = Skills.learning
-	if not name then return end
-	Skills.stopLearning()
-	local s = Skills.slots[name]
-	s.obj = o
-	s.path = pathOf(o)
-	Store.set("btn." .. name, s.path)
-	attachSlot(name)
-	Log("aprendido " .. name .. ": " .. shortPath(s.path))
-	if Skills.onLearned then Skills.onLearned(name) end
-end
-
-function Skills.learn(name)
-	Skills.stopLearning()
-	Skills.learning = name
-	local token = Skills.learnToken
-	Log("toque no botão do jogo que será: " .. name)
-	task.spawn(function()
-		local n = 0
-		for _, d in ipairs(PlayerGui:GetDescendants()) do
-			if Skills.learnToken ~= token then return end
-			if d:IsA("GuiButton") and not d:IsDescendantOf(Gui) then
-				local function got() Skills.finish(d) end
-				Skills.learnConns[#Skills.learnConns + 1] = d.Activated:Connect(got)
-				Skills.learnConns[#Skills.learnConns + 1] = d.MouseButton1Down:Connect(got)
-			end
-			n = n + 1
-			if n % 250 == 0 then task.wait() end
-		end
-	end)
-	task.delay(20, function()
-		if Skills.learning == name and Skills.learnToken == token then
-			Skills.stopLearning()
-			Log("tempo esgotado ao aprender " .. name)
-			if Skills.onLearned then Skills.onLearned(nil) end
-		end
-	end)
-end
-
-bind(UIS.InputBegan, function(i)
-	local t = i.UserInputType
-	if t ~= Enum.UserInputType.Touch and t ~= Enum.UserInputType.MouseButton1 then return end
-	local cur = Skills.learning
-	if not cur then return end
-	local pos = i.Position
-	local token = Skills.learnToken
-	task.delay(0.3, function()
-		if Skills.learning ~= cur or Skills.learnToken ~= token then return end
-		local hits = Skills.hitTest(pos)
-		for _, o in ipairs(hits) do
-			if o:IsA("GuiButton") then Skills.finish(o); return end
-		end
-		if hits[1] then Skills.finish(hits[1]) else Log("não achei botão ali - toque em cima do botão do jogo") end
-	end)
-end)
-
 function Skills.forget(name)
 	local s = Skills.slots[name]
 	for _, c in ipairs(s.conns) do c:Disconnect() end
@@ -1061,21 +961,7 @@ function Skills.forget(name)
 	if Skills.onLearned then Skills.onLearned(name) end
 end
 
--- ---------- descoberta AUTOMATICA dos botoes "Usar" ao lado de [Z] [X] [C] [V] [F] ----------
 local AUTO_KEYS = {Z = true, X = true, C = true, V = true, F = true}
-local function guiShown(o)
-	local cur = o
-	while cur and cur ~= PlayerGui do
-		if cur:IsA("GuiObject") and not cur.Visible then return false end
-		if cur:IsA("ScreenGui") and not cur.Enabled then return false end
-		cur = cur.Parent
-	end
-	return o.AbsoluteSize.X > 0 and o.AbsoluteSize.Y > 0
-end
-local function isUseText(t)
-	t = string.lower(trim(t or ""))
-	return t == "usar" or t == "use" or t == "utilizar" or t == "click" or t == "tap"
-end
 local lastAutoScan = 0
 function Skills.autoScan()
 	local now = os.clock()
@@ -1084,7 +970,6 @@ function Skills.autoScan()
 	local main = PlayerGui:FindFirstChild("Main")
 	local sk = main and main:FindFirstChild("Skills")
 	if sk then
-		local foundAny = false
 		for _, wf in ipairs(sk:GetChildren()) do
 			if wf:IsA("GuiObject") and wf.Visible then
 				for key in pairs(AUTO_KEYS) do
@@ -1096,59 +981,8 @@ function Skills.autoScan()
 							attachSlot(key)
 							if Skills.onLearned then Skills.onLearned(key) end
 						end
-						foundAny = true
 					end
 				end
-			end
-		end
-		if foundAny then return end
-	end
-	local labels, useBtns = {}, {}
-	for _, d in ipairs(PlayerGui:GetDescendants()) do
-		if not d:IsDescendantOf(Gui) then
-			if d:IsA("TextLabel") or d:IsA("TextButton") then
-				local t = trim(d.Text or "")
-				local key = t:match("^%[(%u)%]$")
-				if key and AUTO_KEYS[key] and guiShown(d) then
-					labels[key] = labels[key] or {}
-					table.insert(labels[key], d)
-				end
-				if d:IsA("TextButton") and isUseText(t) and guiShown(d) then useBtns[#useBtns + 1] = d end
-			end
-		end
-	end
-	for key, list in pairs(labels) do
-		local s = Skills.slots[key]
-		if not (s.path and #s.path > 0 and s.obj and s.obj:IsDescendantOf(PlayerGui)) then
-			local best, bestD = nil, 1e9
-			for _, lb in ipairs(list) do
-				local ly = lb.AbsolutePosition.Y + lb.AbsoluteSize.Y / 2
-				if lb:IsA("GuiButton") then
-					best, bestD = lb, 0
-				else
-					for _, b in ipairs(useBtns) do
-						local by = b.AbsolutePosition.Y + b.AbsoluteSize.Y / 2
-						local dy = math.abs(by - ly)
-						if dy < 44 and dy < bestD then best, bestD = b, dy end
-					end
-					if not best then
-						local anc = lb.Parent
-						for _ = 1, 3 do
-							if anc and anc ~= PlayerGui then
-								for _, c in ipairs(anc:GetDescendants()) do
-									if c:IsA("GuiButton") and guiShown(c) then best, bestD = c, 30 break end
-								end
-								if best then break end
-								anc = anc.Parent
-							end
-						end
-					end
-				end
-			end
-			if best and s.obj ~= best then
-				s.obj, s.auto = best, true
-				attachSlot(key)
-				if Skills.onLearned then Skills.onLearned(key) end
 			end
 		end
 	end
@@ -1159,7 +993,6 @@ task.spawn(function()
 		task.wait(1.2)
 	end
 end)
-
 task.spawn(function()
 	while Alive do
 		for _, n in ipairs(SKILL_NAMES) do
@@ -1183,9 +1016,7 @@ onCleanup(function()
 	end
 end)
 
--- ---------- envio ----------
 local VK = {Z = 0x5A, X = 0x58, C = 0x43, V = 0x56, F = 0x46, One = 0x31, Two = 0x32, Three = 0x33, Four = 0x34}
-
 function Skills.pressKey(name, hold, viaExecutor)
 	if viaExecutor then
 		if keypress and keyrelease and VK[name] then
@@ -1203,25 +1034,18 @@ function Skills.pressKey(name, hold, viaExecutor)
 	VIM:SendKeyEvent(false, kc, false, game)
 	return true
 end
-
 local function fireSig(sig)
 	local did = false
 	if getconnections then
 		local ok, cs = pcall(getconnections, sig)
 		if ok and type(cs) == "table" then
-			for _, c in ipairs(cs) do
-				pcall(function() c:Fire() end)
-				did = true
-			end
+			for _, c in ipairs(cs) do pcall(function() c:Fire() end); did = true end
 		end
 	end
-	if not did and firesignal then
-		did = pcall(firesignal, sig)
-	end
+	if not did and firesignal then did = pcall(firesignal, sig) end
 	return did
 end
 function Skills.canSignal() return (getconnections ~= nil) or (firesignal ~= nil) end
-
 function Skills.pressObj(obj, hold, method)
 	if method == "Sinal" then
 		if not Skills.canSignal() then return false end
@@ -1241,7 +1065,6 @@ function Skills.pressObj(obj, hold, method)
 	VIM:SendMouseButtonEvent(c.X, c.Y, 0, false, game, 0)
 	return true
 end
-
 function Skills.press(name, hold)
 	Synth.begin()
 	local ok, res = pcall(function()
@@ -1249,10 +1072,7 @@ function Skills.press(name, hold)
 		local s = Skills.slots[name]
 		local obj = s and s.obj
 		if obj and not obj:IsDescendantOf(PlayerGui) then obj = nil end
-		if not obj and Skills.autoScan then
-			Skills.autoScan()
-			obj = s and s.obj
-		end
+		if not obj and Skills.autoScan then Skills.autoScan(); obj = s and s.obj end
 		if mode == "Executor" then return Skills.pressKey(name, hold, true) end
 		if mode == "Tecla" then return Skills.pressKey(name, hold, false) end
 		if mode == "Sinal" and obj then return Skills.pressObj(obj, hold, "Sinal") end
@@ -1261,12 +1081,7 @@ function Skills.press(name, hold)
 		return Skills.pressKey(name, hold, false)
 	end)
 	Synth.finish()
-	if not ok then
-		Log("erro ao apertar " .. name .. ": " .. tostring(res))
-		return false
-	end
-	if not res then Log(name .. ": botão não encontrado na tela (abra o painel de skills da arma)") end
-	return res
+	return ok and res
 end
 
 local function overRect(f, p)
@@ -1277,8 +1092,7 @@ end
 function Skills.clickCenter()
 	local cam = Workspace.CurrentCamera
 	local vp = cam and cam.ViewportSize or Vector2.new(800, 600)
-	local spots = {Vector2.new(0.5, 0.5), Vector2.new(0.5, 0.2), Vector2.new(0.8, 0.5), Vector2.new(0.2, 0.5)}
-	for _, s in ipairs(spots) do
+	for _, s in ipairs({Vector2.new(0.5, 0.5), Vector2.new(0.5, 0.2), Vector2.new(0.8, 0.5), Vector2.new(0.2, 0.5)}) do
 		local p = Vector2.new(vp.X * s.X, vp.Y * s.Y)
 		if not overRect(Main, p) then
 			Synth.begin()
@@ -1294,7 +1108,6 @@ function Skills.clickCenter()
 	return false
 end
 
--- ---------- equipar / personagem ----------
 local function equipWhere(pred)
 	local ch = LocalPlayer.Character
 	local hum = ch and ch:FindFirstChildOfClass("Humanoid")
@@ -1345,8 +1158,7 @@ local function heldToolName()
 end
 local function getPing()
 	local ok, v = pcall(function() return Stats.Network.ServerStatsItem["Data Ping"]:GetValue() end)
-	if ok and v then return v end
-	return 0
+	return (ok and v) and v or 0
 end
 local function faceCamera()
 	local ch = LocalPlayer.Character
@@ -1385,98 +1197,178 @@ do
 end
 
 -- ==========================================================
--- SORU AIM (mira para o alvo mais proximo via hookmetamethod)
+-- SILENT AIM (alvo proximo ou jogador escolhido) + M1 MAGNET
 -- ==========================================================
-local SoruAim = {
-	Enabled = false,
-	Range = 350,
-	PartName = "HumanoidRootPart",
-	Target = nil,
-	Hooked = false,
+local AimState = {
+	SilentAimEnabled = false,
+	SoruSkillAimEnabled = true,
+	FZSkillAimEnabled = false,
+	TargetMode = "Nearest", -- "Nearest" ou "Selected"
+	SelectedPlayerName = "None",
+	Range = 450,
+	CurrentTargetHRP = nil,
+	HookInstalled = false,
+	M1MagnetEnabled = false,
+	M1MagnetRange = 80,
 }
 
-local function getSoruAimTarget()
+local function getAimTargetHRP(customRange)
 	local myChar = LocalPlayer.Character
 	local myHRP = myChar and myChar:FindFirstChild("HumanoidRootPart")
 	if not myHRP then return nil end
+	local maxDist = customRange or AimState.Range
 
-	local closest = nil
-	local maxDist = SoruAim.Range
+	if AimState.TargetMode == "Selected" and AimState.SelectedPlayerName and AimState.SelectedPlayerName ~= "None" then
+		local targetPlr = Players:FindFirstChild(AimState.SelectedPlayerName)
+		local ch = targetPlr and targetPlr.Character
+		local hrp = ch and (ch:FindFirstChild("HumanoidRootPart") or ch:FindFirstChild("Head"))
+		local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+		if hrp and hum and hum.Health > 0 and (myHRP.Position - hrp.Position).Magnitude <= maxDist then
+			return hrp
+		end
+		return nil
+	end
+
+	local bestHRP, bestDist = nil, maxDist
 	for _, p in ipairs(Players:GetPlayers()) do
 		if p ~= LocalPlayer and p.Character then
-			local hrp = p.Character:FindFirstChild(SoruAim.PartName) or p.Character:FindFirstChild("HumanoidRootPart")
+			local hrp = p.Character:FindFirstChild("HumanoidRootPart") or p.Character:FindFirstChild("Head")
 			local hum = p.Character:FindFirstChildOfClass("Humanoid")
 			if hrp and hum and hum.Health > 0 then
-				local dist = (myHRP.Position - hrp.Position).Magnitude
-				if dist < maxDist then
-					closest = p.Character
-					maxDist = dist
+				local d = (myHRP.Position - hrp.Position).Magnitude
+				if d < bestDist then
+					bestDist = d
+					bestHRP = hrp
 				end
 			end
 		end
 	end
-	return closest
+	return bestHRP
 end
 
-local function ensureSoruAimHook()
-	if SoruAim.Hooked then return true end
-	if not hookmetamethod or not newcclosure or not checkcaller then
-		Log("Soru Aim: hookmetamethod indisponível neste executor")
-		return false
+local function shouldRedirectAim()
+	if not Alive then return false end
+	if AimState.SilentAimEnabled then return true end
+	if AimState.FZSkillAimEnabled then return true end
+	return false
+end
+
+local function installCombatHook()
+	if AimState.HookInstalled then return end
+	if not hookmetamethod or not newcclosure or not checkcaller or not getnamecallmethod then
+		Log("Hook de mira indisponível neste executor")
+		return
 	end
+	AimState.HookInstalled = true
 	local mouse = LocalPlayer:GetMouse()
-	local ok, err = pcall(function()
-		local oldIndex
-		oldIndex = hookmetamethod(game, "__index", newcclosure(function(self, key)
-			if Alive and SoruAim.Enabled and not checkcaller() and self == mouse and SoruAim.Target then
-				local part = SoruAim.Target:FindFirstChild(SoruAim.PartName) or SoruAim.Target:FindFirstChild("HumanoidRootPart")
-				if part then
-					if key == "Hit" then
-						return CFrame.new(part.Position)
-					elseif key == "Target" then
-						return part
+
+	local oldIndex
+	oldIndex = hookmetamethod(game, "__index", newcclosure(function(self, key)
+		if Alive and not checkcaller() and self == mouse then
+			local hrp = AimState.CurrentTargetHRP
+			if hrp and shouldRedirectAim() then
+				if key == "Hit" then
+					return CFrame.new(hrp.Position)
+				elseif key == "Target" then
+					return hrp
+				end
+			end
+		end
+		return oldIndex(self, key)
+	end))
+
+	local oldNamecall
+	oldNamecall = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
+		local method = getnamecallmethod()
+		local args = {...}
+		if Alive and not checkcaller() and method == "FireServer" then
+			local hrp = AimState.CurrentTargetHRP
+			if hrp and shouldRedirectAim() and args[1] ~= "TAP" then
+				for idx, val in ipairs(args) do
+					if typeof(val) == "Vector3" then
+						args[idx] = hrp.Position
+					elseif typeof(val) == "CFrame" then
+						args[idx] = CFrame.new(hrp.Position)
 					end
 				end
+				return oldNamecall(self, unpack(args))
 			end
-			return oldIndex(self, key)
-		end))
-		SoruAim.Hooked = true
-	end)
-	if not ok then
-		Log("Soru Aim hook erro: " .. tostring(err))
-		return false
-	end
-	return true
-end
-
-function SoruAim.SetEnabled(v)
-	SoruAim.Enabled = v and true or false
-	if SoruAim.Enabled then
-		if not ensureSoruAimHook() then
-			SoruAim.Enabled = false
-			SoruAim.Target = nil
-			return
 		end
-	else
-		SoruAim.Target = nil
-	end
+		return oldNamecall(self, ...)
+	end))
 end
 
 bind(RunService.RenderStepped, function()
-	if not Alive or not SoruAim.Enabled then
-		SoruAim.Target = nil
-		return
+	if not Alive then return end
+	if shouldRedirectAim() or AimState.M1MagnetEnabled then
+		AimState.CurrentTargetHRP = getAimTargetHRP(math.max(AimState.Range, AimState.M1MagnetRange))
+	else
+		AimState.CurrentTargetHRP = nil
 	end
-	SoruAim.Target = getSoruAimTarget()
 end)
 
-onCleanup(function()
-	SoruAim.Enabled = false
-	SoruAim.Target = nil
-end)
+-- M1 Magnet (baseado na lógica RegisterAttack / RegisterHit do Nameless)
+do
+	local netFolder = nil
+	local function getNetRemotes()
+		if netFolder then return netFolder end
+		local ok, mods = pcall(function() return ReplicatedStorage:FindFirstChild("Modules") end)
+		local net = ok and mods and mods:FindFirstChild("Net")
+		if net then
+			local regHit = net:FindFirstChild("RE/RegisterHit")
+			local regAtk = net:FindFirstChild("RE/RegisterAttack")
+			if regHit and regAtk then
+				netFolder = {RegisterHit = regHit, RegisterAttack = regAtk}
+			end
+		end
+		return netFolder
+	end
+
+	local function triggerM1Magnet()
+		if not AimState.M1MagnetEnabled then return end
+		local ch = LocalPlayer.Character
+		local tool = ch and ch:FindFirstChildOfClass("Tool")
+		local targetHRP = getAimTargetHRP(AimState.M1MagnetRange)
+		if not ch or not tool or not targetHRP or not targetHRP.Parent then return end
+
+		local targetModel = targetHRP.Parent
+		local hitPart = targetModel:FindFirstChild("Head") or targetHRP
+		local remotes = getNetRemotes()
+		if remotes then
+			local sessionId = tostring(LocalPlayer.UserId):sub(2, 4) .. tostring(os.clock()):sub(-5)
+			pcall(function()
+				remotes.RegisterAttack:FireServer()
+				local hitData = {}
+				for _, part in ipairs(targetModel:GetChildren()) do
+					if part:IsA("BasePart") then
+						table.insert(hitData, {targetModel, part})
+					end
+				end
+				remotes.RegisterHit:FireServer(hitPart, hitData, {}, sessionId)
+			end)
+		else
+			pcall(function()
+				local myHRP = ch:FindFirstChild("HumanoidRootPart")
+				if myHRP then
+					local lookDir = (Vector3.new(targetHRP.Position.X, myHRP.Position.Y, targetHRP.Position.Z) - myHRP.Position)
+					if lookDir.Magnitude > 0.05 then
+						myHRP.CFrame = CFrame.lookAt(myHRP.Position, myHRP.Position + lookDir.Unit)
+					end
+				end
+			end)
+		end
+	end
+
+	bind(UIS.InputBegan, function(input, gpe)
+		if gpe or not AimState.M1MagnetEnabled then return end
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			task.defer(triggerM1Magnet)
+		end
+	end)
+end
 
 -- ==========================================================
--- NAMELESS GLITCHES (Sanguine Z Boost, EClaw X Boost, Diamond)
+-- NAMELESS GLITCHES
 -- ==========================================================
 local Glitches = {
 	sanguine = {on = false, power = 400, durationCs = 200, keybind = nil, activeUntil = 0},
@@ -1501,10 +1393,7 @@ local function applyGlitchBoost(cfg, tag)
 
 	local dur = math.clamp((tonumber(cfg.durationCs) or 90) / 100, 0.05, 5)
 	local spd = math.clamp((tonumber(cfg.power) or 400) * 0.25, 10, 250)
-	local now = os.clock()
-	cfg.activeUntil = math.max(cfg.activeUntil, now + dur)
-
-	Log("Glitch " .. tag .. " (" .. tostring(cfg.power) .. " / " .. tostring(cfg.durationCs) .. "cs)")
+	cfg.activeUntil = math.max(cfg.activeUntil, os.clock() + dur)
 
 	task.spawn(function()
 		while Alive and cfg.on and os.clock() < cfg.activeUntil do
@@ -1512,7 +1401,6 @@ local function applyGlitchBoost(cfg, tag)
 			local root = c2 and c2:FindFirstChild("HumanoidRootPart")
 			local h2 = c2 and c2:FindFirstChildOfClass("Humanoid")
 			if not root or not h2 or h2.Health <= 0 then break end
-
 			local moveDir = h2.MoveDirection
 			if moveDir.Magnitude < 0.05 then
 				local cam = Workspace.CurrentCamera
@@ -1553,17 +1441,8 @@ bind(UIS.InputBegan, function(input, gpe)
 	end
 end)
 
-onCleanup(function()
-	Glitches.sanguine.on = false
-	Glitches.eclaw.on = false
-	Glitches.diamond.on = false
-	Glitches.sanguine.activeUntil = 0
-	Glitches.eclaw.activeUntil = 0
-	Glitches.diamond.activeUntil = 0
-end)
-
 -- ==========================================================
--- SKIN ENGINE (cores de portal / efeitos)
+-- SKIN ENGINE (cor da fruta + visuais)
 -- ==========================================================
 local Presets = {
 	{"White", Color3.fromRGB(245, 248, 255)}, {"Purple", Color3.fromRGB(145, 65, 255)},
@@ -1572,12 +1451,10 @@ local Presets = {
 	{"Sunset Horizon", Color3.fromRGB(255, 115, 55)}, {"Black", Color3.fromRGB(10, 10, 12)},
 }
 local PresetColor = {}
-local PresetNames = {}
-for _, p in ipairs(Presets) do PresetColor[p[1]] = p[2]; PresetNames[#PresetNames + 1] = p[1] end
+for _, p in ipairs(Presets) do PresetColor[p[1]] = p[2] end
 
-local Skin = {Enabled = false, Color = Presets[2][2], Orig = {}}
+local Skin = {Enabled = false, SelectedPreset = "Purple", Color = Presets[2][2], Orig = {}, Held = nil}
 
-Skin.Held = nil
 local function heldFruit()
 	local ch = LocalPlayer.Character
 	for _, t in ipairs(ch and ch:GetChildren() or {}) do
@@ -1612,7 +1489,7 @@ end
 local function skRestoreAll()
 	for inst, o in pairs(Skin.Orig) do
 		pcall(function()
-			if inst.Parent then
+			if inst and inst.Parent then
 				if inst:IsA("Highlight") then
 					if o.Fill then inst.FillColor = o.Fill end
 					if o.Outline then inst.OutlineColor = o.Outline end
@@ -1717,18 +1594,17 @@ task.spawn(function()
 		if Cosm.Korblox or Cosm.Headless then cosmApply() end
 	end
 end)
-onCleanup(function() Cosm.Korblox = false; Cosm.Headless = false; cosmApply() end)
-onCleanup(function() Skin.Enabled = false; skRestoreAll() end)
+onCleanup(function() Cosm.Korblox = false; Cosm.Headless = false; cosmApply(); Skin.Enabled = false; skRestoreAll() end)
 
 -- ==========================================================
--- FLAGS ENGINE (valida, remove duplicadas e aplica uma a uma)
+-- FLAGS ENGINE (sanitiza valores extremos, valida e aplica com segurança)
 -- ==========================================================
 local MAX_FLAGS = 5000
 local FLAGS_SAVE = "delta_fastflags.txt"
 local Flags = {Official = nil, OfficialCount = 0, Results = {}, Busy = false,
 	opts = {onlyExisting = true, useOfficial = true, verify = true, blockRisky = true}}
 
-local RISKY = {"crash", "assert", "abort", "terminate", "forcequit", "deadlock", "nullderef", "disablevalidation"}
+local RISKY = {"crash", "assert", "abort", "terminate", "forcequit", "deadlock", "nullderef", "disablevalidation", "anticheat", "bypass"}
 local PREFIXES = {"DFFlag", "DFInt", "DFString", "DFLog", "SFFlag", "FFlag", "FInt", "FString", "FLog"}
 local function stripPrefix(n)
 	for _, p in ipairs(PREFIXES) do
@@ -1743,78 +1619,37 @@ local function riskOf(name)
 	end
 	return nil
 end
-local function normVal(v)
-	v = tostring(v or "")
-	v = v:gsub(",%s*$", "")
+local function sanitizeFlagValue(name, v)
+	v = tostring(v or ""):gsub(",%s*$", "")
 	v = trim(v)
 	if v:match('^"[^{%[]*"$') then v = v:sub(2, -2) end
 	local l = string.lower(v)
-	if l == "true" then v = "True" elseif l == "false" then v = "False" end
+	if l == "true" then return "True" elseif l == "false" then return "False" end
+
+	local n = tonumber(v)
+	if n then
+		local lowerName = string.lower(name)
+		if lowerName:find("targetfps", 1, true) or lowerName:find("framerate", 1, true) then
+			return tostring(math.clamp(math.floor(n), 30, 360))
+		end
+		if lowerName:find("mtu", 1, true) then
+			return tostring(math.clamp(math.floor(n), 576, 1492))
+		end
+		if math.abs(n) > 10000000 then
+			return tostring(n < 0 and -10000000 or 10000000)
+		end
+	end
 	return v
 end
 
 local function parseEntries(content)
 	local entries = {}
 	if content:match("^%s*{") then
-		local pos, len = 1, #content
-		local function skipWS()
-			while pos <= len and content:sub(pos, pos):match("%s") do pos = pos + 1 end
-		end
-		local function readStr()
-			pos = pos + 1
-			local st = pos
-			while pos <= len do
-				local c = content:sub(pos, pos)
-				if c == "\\" then
-					pos = pos + 2
-				elseif c == '"' then
-					local r = content:sub(st, pos - 1)
-					pos = pos + 1
-					return r
-				else
-					pos = pos + 1
-				end
-			end
-			return content:sub(st, pos - 1)
-		end
-		local function readVal()
-			skipWS()
-			local c = content:sub(pos, pos)
-			if c == '"' then
-				return readStr()
-			elseif c == "{" or c == "[" then
-				local d, st, op, cl = 0, pos, c, (c == "{") and "}" or "]"
-				repeat
-					local ch = content:sub(pos, pos)
-					if ch == op then d = d + 1 elseif ch == cl then d = d - 1 end
-					pos = pos + 1
-				until d == 0 or pos > len
-				return (content:sub(st, pos - 1):gsub("%s+", " "))
-			else
-				local st = pos
-				while pos <= len and not content:sub(pos, pos):match("[,}%]\n]") do pos = pos + 1 end
-				return trim(content:sub(st, pos - 1))
-			end
-		end
-		while pos <= len and content:sub(pos, pos) ~= "{" do pos = pos + 1 end
-		pos = pos + 1
-		while pos <= len do
-			skipWS()
-			local c = content:sub(pos, pos)
-			if c == "}" then break end
-			if c == "," then
-				pos = pos + 1
-				skipWS()
-			end
-			if content:sub(pos, pos) == '"' then
-				local key = readStr()
-				skipWS()
-				if content:sub(pos, pos) == ":" then pos = pos + 1 end
-				local v = readVal()
-				v = trim((v or ""):gsub(",%s*$", ""))
-				if key ~= "" then entries[#entries + 1] = {name = key, val = v} end
-			else
-				pos = pos + 1
+		for key, rawVal in content:gmatch('"([^"]+)"%s*:%s*([^,\r\n}]+)') do
+			key = trim(key)
+			rawVal = trim(rawVal)
+			if key ~= "" and rawVal ~= "" then
+				entries[#entries + 1] = {name = key, val = rawVal}
 			end
 		end
 	else
@@ -1825,7 +1660,7 @@ local function parseEntries(content)
 				if not name then name, v = line:match("^(%S+)%s+(.+)$") end
 				if name then
 					name = name:gsub("%s", "")
-					if name ~= "" then entries[#entries + 1] = {name = name, val = v or ""} end
+					if name ~= "" and trim(v or "") ~= "" then entries[#entries + 1] = {name = name, val = v} end
 				end
 			end
 		end
@@ -1874,14 +1709,21 @@ local function setOne(name, val)
 	for _, c in ipairs({name, stripPrefix(name)}) do
 		if c ~= "" and not tried[c] then
 			tried[c] = true
-			if setfflag and pcall(setfflag, c, val) then return true, c end
+			if setfflag then
+				local ok1 = pcall(setfflag, c, val)
+				if ok1 then return true, c end
+				if string.lower(val) == "true" or string.lower(val) == "false" then
+					local ok2 = pcall(setfflag, c, string.lower(val))
+					if ok2 then return true, c end
+				end
+			end
 			if syn and syn.setfflag and pcall(syn.setfflag, c, val) then return true, c end
 		end
 	end
 	local n = string.lower(name)
 	local fps = tonumber(val)
 	if fps and (n:find("fps", 1, true) or n:find("framerate", 1, true)) and setfpscap then
-		if pcall(setfpscap, fps) then return true, name end
+		if pcall(setfpscap, math.clamp(fps, 30, 360)) then return true, name end
 	end
 	return false, nil
 end
@@ -1917,11 +1759,11 @@ function Flags.run(content, onProgress)
 		official = set ~= nil}
 	Flags.Results = {}
 	for i, e in ipairs(list) do
-		local val = normVal(e.val)
+		local val = sanitizeFlagValue(e.name, e.val)
 		local res = {name = e.name, val = val, status = "ok"}
 		local risk = Flags.opts.blockRisky and riskOf(e.name) or nil
 		if risk then
-			res.status, res.reason = "risco", "risco de crash (" .. risk .. ")"
+			res.status, res.reason = "risco", "risco de crash/instabilidade (" .. risk .. ")"
 			st.risky = st.risky + 1
 		else
 			local exists = flagExists(e.name, set)
@@ -1930,11 +1772,6 @@ function Flags.run(content, onProgress)
 				st.missing = st.missing + 1
 			else
 				local ok, used = setOne(e.name, val)
-				if ok and Flags.opts.verify and not confirmed(used, val) then
-					local alt = string.lower(val)
-					if alt ~= val then pcall(setfflag, used, alt) end
-					if not confirmed(used, val) and val:lower() == "true" then pcall(setfflag, used, "1") end
-				end
 				if ok then
 					st.ok = st.ok + 1
 					if Flags.opts.verify and confirmed(used, val) then
@@ -1942,14 +1779,14 @@ function Flags.run(content, onProgress)
 						st.confirmed = st.confirmed + 1
 					end
 				else
-					res.status, res.reason = "recusada", "executor recusou"
+					res.status, res.reason = "recusada", "executor recusou ou flag bloqueada"
 					st.refused = st.refused + 1
 				end
 			end
 		end
 		Flags.Results[#Flags.Results + 1] = res
 		if onProgress then onProgress(i, #list, res, st) end
-		if i % 8 == 0 then task.wait(0.2) end
+		if i % 6 == 0 then task.wait(0.25) end
 	end
 	return st
 end
@@ -1965,17 +1802,13 @@ function Flags.exportValid()
 end
 
 -- ==========================================================
--- MODS (visual / desempenho)
+-- MODS
 -- ==========================================================
 local Mods = {sky = {}, mineSky = nil, oof = {on = false, orig = {}}, fpsLbl = nil, fpsConn = nil, al = nil}
-
 function Mods.graySky(on)
 	if on then
 		for _, c in ipairs(Lighting:GetChildren()) do
-			if c:IsA("Sky") or c:IsA("Atmosphere") then
-				Mods.sky[#Mods.sky + 1] = c
-				c.Parent = nil
-			end
+			if c:IsA("Sky") or c:IsA("Atmosphere") then Mods.sky[#Mods.sky + 1] = c; c.Parent = nil end
 		end
 		local a = Instance.new("Atmosphere")
 		a.Color, a.Decay = Color3.fromRGB(150, 150, 155), Color3.fromRGB(150, 150, 155)
@@ -1988,7 +1821,6 @@ function Mods.graySky(on)
 		Mods.sky = {}
 	end
 end
-
 local function oofApply(char)
 	task.spawn(function()
 		local head = char:WaitForChild("Head", 5)
@@ -2005,13 +1837,10 @@ function Mods.oofToggle(on)
 	if on then
 		if LocalPlayer.Character then oofApply(LocalPlayer.Character) end
 	else
-		for d, id in pairs(Mods.oof.orig) do
-			if d.Parent then d.SoundId = id end
-		end
+		for d, id in pairs(Mods.oof.orig) do if d.Parent then d.SoundId = id end end
 		Mods.oof.orig = {}
 	end
 end
-
 function Mods.showFps(on)
 	if Mods.fpsConn then Mods.fpsConn:Disconnect(); Mods.fpsConn = nil end
 	if Mods.fpsLbl then Mods.fpsLbl:Destroy(); Mods.fpsLbl = nil end
@@ -2030,7 +1859,6 @@ function Mods.showFps(on)
 		end
 	end)
 end
-
 function Mods.antiLag(on)
 	pcall(function()
 		local r = settings().Rendering
@@ -2047,7 +1875,6 @@ function Mods.antiLag(on)
 		end
 	end)
 end
-
 function Mods.stretch(pct)
 	pcall(function() RunService:UnbindFromRenderStep("AHKStretch") end)
 	if pct >= 100 then return end
@@ -2058,20 +1885,14 @@ function Mods.stretch(pct)
 	end)
 end
 onCleanup(function()
-	Mods.graySky(false)
-	Mods.oofToggle(false)
-	Mods.showFps(false)
-	Mods.antiLag(false)
+	Mods.graySky(false); Mods.oofToggle(false); Mods.showFps(false); Mods.antiLag(false)
 	pcall(function() RunService:UnbindFromRenderStep("AHKStretch") end)
 end)
 
 -- ==========================================================
--- FONTES (lista vem do arquivo AHKSkil/fonts.txt)
+-- FONTES
 -- ==========================================================
 local FONTS_TEMPLATE = [[# FONTES - uma por linha (linhas com # sao ignoradas)
-# Aceita nomes de Enum.Font (Gotham, GothamBold, Arcade, Fantasy, SciFi, Bangers, Creepster,
-# FredokaOne, Oswald, PermanentMarker, Sarpanch, Ubuntu, Michroma, Merriweather, Highway...)
-# ou um caminho de familia: rbxasset://fonts/families/GothamSSm.json
 Gotham
 GothamBold
 Arcade
@@ -2087,16 +1908,11 @@ Ubuntu
 Michroma
 Highway
 ]]
-
 local Fonts = {list = {}, orig = {}, current = nil, token = 0, conn = nil}
 local function fontIsText(o) return o:IsA("TextLabel") or o:IsA("TextButton") or o:IsA("TextBox") end
-
 function Fonts.loadList()
 	local raw = readF("fonts.txt")
-	if not raw then
-		raw = FONTS_TEMPLATE
-		writeF("fonts.txt", raw)
-	end
+	if not raw then raw = FONTS_TEMPLATE; writeF("fonts.txt", raw) end
 	local out = {}
 	for line in raw:gmatch("[^\r\n]+") do
 		line = trim(line)
@@ -2105,7 +1921,6 @@ function Fonts.loadList()
 	Fonts.list = out
 	return out
 end
-
 function Fonts.resolve(name)
 	local ok, f = pcall(function() return Enum.Font[name] end)
 	if ok and f then return "enum", f end
@@ -2115,12 +1930,10 @@ function Fonts.resolve(name)
 	end
 	return nil, nil
 end
-
 local function fontApplyTo(o, kind, val)
 	if Fonts.orig[o] == nil then Fonts.orig[o] = o.FontFace end
 	if kind == "enum" then o.Font = val else o.FontFace = val end
 end
-
 function Fonts.restore()
 	Fonts.token = Fonts.token + 1
 	Fonts.current = nil
@@ -2134,13 +1947,9 @@ function Fonts.restore()
 		end
 	end)
 end
-
 function Fonts.apply(name)
 	local kind, val = Fonts.resolve(name)
-	if not kind then
-		Log("fonte inválida no arquivo: " .. tostring(name))
-		return false
-	end
+	if not kind then return false end
 	Fonts.token = Fonts.token + 1
 	local tk = Fonts.token
 	Fonts.current = {kind, val}
@@ -2167,25 +1976,13 @@ end
 onCleanup(function() Fonts.restore() end)
 
 -- ==========================================================
--- MACRO (arquivo AHKSkil/hotkey.txt)
+-- MACRO
 -- ==========================================================
-local HOTKEY_TEMPLATE = [[# HOTKEY - macros (o script le este arquivo e segue exatamente o que estiver aqui)
-# Formato:   GATILHO -> acao ; acao ; acao
-# Gatilhos:  Z X C V F Soru One Two Three Four
-# Acoes:
-#   key Z          aperta a skill Z        |  key Z 0.3   aperta e segura 0.3s  |  key Z x3  aperta 3 vezes
-#   hold Z 0.5     segura a skill Z por 0.5s
-#   wait 0.15      espera 0.15s
-#   equip sword    troca de arma (melee, fruit, sword, gun ou parte do nome da arma)
-#   click          toque no centro da tela (M1)
-#   face           vira o boneco para a direcao da camera
-# Exemplos (tire o # do comeco para ativar):
+local HOTKEY_TEMPLATE = [[# HOTKEY - macros
+# Formato: GATILHO -> acao ; acao ; acao
 # F -> wait 0.15 ; key Z
-# Soru -> equip sword ; key Z ; key X
 ]]
-
 local Macro = {On = false, rules = {}, errors = {}, count = 0, text = nil, onReload = nil}
-
 function Macro.parseAction(str)
 	local cmd, rest = str:match("^(%S+)%s*(.-)$")
 	cmd = string.lower(cmd or "")
@@ -2198,8 +1995,7 @@ function Macro.parseAction(str)
 		local hold, count = 0, 1
 		for k = 2, #toks do
 			local x = toks[k]:match("^[xX](%d+)$")
-			if x then
-				count = math.clamp(tonumber(x), 1, 20)
+			if x then count = math.clamp(tonumber(x), 1, 20)
 			else
 				local n = tonumber(toks[k])
 				if n then hold = math.clamp(n, 0, 10) else return nil, "argumento '" .. toks[k] .. "' inválido" end
@@ -2214,14 +2010,11 @@ function Macro.parseAction(str)
 	elseif cmd == "equip" then
 		if rest == "" then return nil, "equip sem nome da arma" end
 		return {type = "equip", what = rest}
-	elseif cmd == "click" then
-		return {type = "click"}
-	elseif cmd == "face" then
-		return {type = "face"}
+	elseif cmd == "click" then return {type = "click"}
+	elseif cmd == "face" then return {type = "face"}
 	end
 	return nil, "ação '" .. cmd .. "' desconhecida"
 end
-
 function Macro.parseLine(line, no)
 	local trig, acts = line:match("^(%S+)%s*%-%>%s*(.+)$")
 	if not trig then return nil, "linha " .. no .. ": use  GATILHO -> ação ; ação" end
@@ -2239,7 +2032,6 @@ function Macro.parseLine(line, no)
 	if #list == 0 then return nil, "linha " .. no .. ": sem ações" end
 	return {trigger = canon, actions = list}
 end
-
 function Macro.parse(content)
 	local rules, errors, n, no = {}, {}, 0, 0
 	for line in (content .. "\n"):gmatch("([^\n]*)\n") do
@@ -2260,14 +2052,11 @@ function Macro.parse(content)
 	end
 	return rules, errors, n
 end
-
 function Macro.reload(content)
 	local rules, errors, n = Macro.parse(content)
 	Macro.rules, Macro.errors, Macro.count, Macro.text = rules, errors, n, content
-	Log("hotkey: " .. n .. " macro(s) carregada(s), " .. #errors .. " erro(s)")
 	if Macro.onReload then Macro.onReload() end
 end
-
 function Macro.exec(rule)
 	for _, a in ipairs(rule.actions) do
 		if not Macro.On then return end
@@ -2276,37 +2065,23 @@ function Macro.exec(rule)
 				Skills.press(a.name, a.hold)
 				if i < a.count then task.wait(0.05) end
 			end
-		elseif a.type == "wait" then
-			task.wait(a.t)
-		elseif a.type == "equip" then
-			local found = equipSmart(a.what)
-			if not found then Log("macro: arma '" .. a.what .. "' não encontrada") end
-		elseif a.type == "click" then
-			Skills.clickCenter()
-		elseif a.type == "face" then
-			faceCamera()
+		elseif a.type == "wait" then task.wait(a.t)
+		elseif a.type == "equip" then equipSmart(a.what)
+		elseif a.type == "click" then Skills.clickCenter()
+		elseif a.type == "face" then faceCamera()
 		end
 	end
 end
-
 Triggers.on(function(name)
 	if not Macro.On or Macro.count == 0 then return end
 	local list = Macro.rules[string.lower(name)]
-	if not list then return end
-	if not Lock.acquire() then return end
-	local ok, e = pcall(function()
-		for _, r in ipairs(list) do Macro.exec(r) end
-	end)
+	if not list or not Lock.acquire() then return end
+	pcall(function() for _, r in ipairs(list) do Macro.exec(r) end end)
 	Lock.release(0.5)
-	if not ok then Log("macro erro: " .. tostring(e)) end
 end)
-
 task.spawn(function()
 	local raw = readF("hotkey.txt")
-	if not raw then
-		raw = HOTKEY_TEMPLATE
-		writeF("hotkey.txt", raw)
-	end
+	if not raw then raw = HOTKEY_TEMPLATE; writeF("hotkey.txt", raw) end
 	Macro.reload(raw)
 	while Alive do
 		task.wait(1)
@@ -2316,7 +2091,7 @@ task.spawn(function()
 end)
 
 -- ==========================================================
--- JANELAS AHK (Soru / Combo)
+-- JANELAS AHK (Soru AHK com Aim nas Skills + AHK Combo)
 -- ==========================================================
 local PURPLE = Color3.fromRGB(170, 120, 255)
 local WIN_BG = Color3.fromRGB(14, 12, 22)
@@ -2335,8 +2110,7 @@ for _, c in ipairs(Cats) do catInfo[c.name] = c end
 
 local function clampNum(v, d)
 	local n = tonumber(v)
-	if not n then return d end
-	return math.clamp(n, 0, 5)
+	return n and math.clamp(n, 0, 5) or d
 end
 local function numTxt(s, d) return clampNum(tostring(s):match("[%d%.]+"), d) end
 
@@ -2383,7 +2157,7 @@ local function ensureHeld(tip, slot)
 end
 
 local function makeAhk(kind, winOffset, btnPos)
-	local A = {On = false, Queue = {}, Cfg = {}, Win = nil, Btn = nil, MacroBtn = nil, Mod = "V2", status = nil}
+	local A = {On = false, SkillAim = (kind == "Soru"), Queue = {}, Cfg = {}, Win = nil, Btn = nil, MacroBtn = nil, Mod = "V2", status = nil}
 	for _, c in ipairs(Cats) do
 		A.Cfg[c.name] = {}
 		for _, k in ipairs(c.keys) do A.Cfg[c.name][k] = {on = false, delay = DEF_T, hold = DEF_T} end
@@ -2391,8 +2165,7 @@ local function makeAhk(kind, winOffset, btnPos)
 	local fileName = "ahk_" .. string.lower(kind) .. ".json"
 
 	local function normalize()
-		local inQ = {}
-		local clean = {}
+		local inQ, clean = {}, {}
 		for _, st in ipairs(A.Queue) do
 			local d = A.Cfg[st.cat] and A.Cfg[st.cat][st.key]
 			local id = st.cat .. "_" .. st.key
@@ -2413,10 +2186,8 @@ local function makeAhk(kind, winOffset, btnPos)
 	end
 
 	function A.export()
-		local data = {mod = A.Mod, queue = {}, cfg = {}}
-		for _, st in ipairs(A.Queue) do
-			data.queue[#data.queue + 1] = {cat = st.cat, key = st.key, sw = st.switchDelay}
-		end
+		local data = {mod = A.Mod, skillAim = A.SkillAim, queue = {}, cfg = {}}
+		for _, st in ipairs(A.Queue) do data.queue[#data.queue + 1] = {cat = st.cat, key = st.key, sw = st.switchDelay} end
 		for _, c in ipairs(Cats) do
 			for _, k in ipairs(c.keys) do
 				local d = A.Cfg[c.name][k]
@@ -2430,6 +2201,7 @@ local function makeAhk(kind, winOffset, btnPos)
 		local ok, data = pcall(function() return HttpService:JSONDecode(json) end)
 		if not ok or type(data) ~= "table" then return false, "JSON inválido" end
 		if data.mod == "V1" or data.mod == "V2" then A.Mod = data.mod end
+		if type(data.skillAim) == "boolean" then A.SkillAim = data.skillAim end
 		if type(data.cfg) == "table" then
 			for _, c in ipairs(Cats) do
 				for _, k in ipairs(c.keys) do
@@ -2472,7 +2244,6 @@ local function makeAhk(kind, winOffset, btnPos)
 	function A.run()
 		if not A.On then return end
 		if #A.Queue == 0 then
-			Log("AHK " .. kind .. ": fila vazia - ligue as skills na janela")
 			if A.status then A.status("Fila vazia: ligue skills na janela", C.gold) end
 			return
 		end
@@ -2502,8 +2273,23 @@ local function makeAhk(kind, winOffset, btnPos)
 						ensureHeld(info.tip, info.slot)
 						lastCat = st.cat
 						if d.delay > 0 then task.wait(d.delay) end
+						if A.SkillAim then
+							installCombatHook()
+							local targetHRP = getAimTargetHRP(AimState.Range)
+							if targetHRP then
+								AimState.CurrentTargetHRP = targetHRP
+								local ch = LocalPlayer.Character
+								local myHRP = ch and ch:FindFirstChild("HumanoidRootPart")
+								if myHRP then
+									local flat = Vector3.new(targetHRP.Position.X, myHRP.Position.Y, targetHRP.Position.Z) - myHRP.Position
+									if flat.Magnitude > 0.05 then
+										myHRP.CFrame = CFrame.lookAt(myHRP.Position, myHRP.Position + flat.Unit)
+									end
+								end
+							end
+						end
 						Skills.press(st.key, d.hold)
-						if A.status then A.status(("[%d] %s %s enviado"):format(idx, st.cat, st.key), C.good) end
+						if A.status then A.status(("[%d] %s %s%s"):format(idx, st.cat, st.key, A.SkillAim and " [AIM]" or ""), C.good) end
 						RunService.Heartbeat:Wait()
 					end
 				end
@@ -2515,7 +2301,6 @@ local function makeAhk(kind, winOffset, btnPos)
 	end
 
 	local buildWindow
-
 	local function rebuild()
 		if not A.Win then return end
 		local vis, pos = A.Win.Visible, A.Win.Position
@@ -2530,12 +2315,20 @@ local function makeAhk(kind, winOffset, btnPos)
 			AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = WIN_BG, BorderSizePixel = 0, Active = true, ZIndex = 30}, Gui)
 		round(W, 12)
 		stroke(W, Color3.fromRGB(120, 70, 230), 1.5)
-		local WS = new("UIScale", {Scale = math.min(1, Scale.Scale * 1.0)}, W)
 		local H = new("Frame", {Size = UDim2.new(1, -120, 0, 34), BackgroundTransparency = 1}, W)
-		txt(H, kind == "Soru" and "AHK SORU" or "AHK COMBO", 13, PURPLE, F_BOLD, {Size = UDim2.new(1, 0, 1, 0),
+		txt(H, kind == "Soru" and "SORU AHK" or "AHK COMBO", 13, PURPLE, F_BOLD, {Size = UDim2.new(1, 0, 1, 0),
 			Position = UDim2.fromOffset(12, 0)})
 		makeDrag(H, nil, W)
 		winBtn(W, "-", UDim2.fromOffset(28, 24), UDim2.new(1, -36, 0, 5)).MouseButton1Click:Connect(function() W.Visible = false end)
+
+		local aimTogBtn = winBtn(W, A.SkillAim and "AIM SKILL: ON" or "AIM SKILL: OFF", UDim2.fromOffset(102, 24), UDim2.new(1, -144, 0, 5),
+			A.SkillAim and C.accent or WIN_BOX)
+		aimTogBtn.MouseButton1Click:Connect(function()
+			A.SkillAim = not A.SkillAim
+			aimTogBtn.Text = A.SkillAim and "AIM SKILL: ON" or "AIM SKILL: OFF"
+			aimTogBtn.BackgroundColor3 = A.SkillAim and C.accent or WIN_BOX
+			if A.SkillAim then installCombatHook() end
+		end)
 
 		local L = new("Frame", {Size = UDim2.fromOffset(262, 280), Position = UDim2.fromOffset(10, 40),
 			BackgroundColor3 = Color3.fromRGB(20, 16, 30), BorderSizePixel = 0}, W)
@@ -2600,15 +2393,13 @@ local function makeAhk(kind, winOffset, btnPos)
 		A.status = function(t, col)
 			if stl.Parent then stl.Text = t; stl.TextColor3 = col or C.good end
 		end
-		if kind == "Soru" then A.status("Gatilho: Soru (botão aprendido, remote ou movimento)", C.dim) end
 
 		local smart = winBtn(R, "DELAY SMART", UDim2.new(0.5, -12, 0, 26), UDim2.fromOffset(8, 180))
 		smart.TextColor3 = C.gold
 		local runBtn = winBtn(R, "RODAR FILA", UDim2.new(0.5, -12, 0, 26), UDim2.new(0.5, 4, 0, 180), C.accent)
-		local resetBtn = winBtn(R, "RESET", UDim2.new(0.33, -8, 0, 26), UDim2.fromOffset(8, 212))
+		local resetBtn = winBtn(R, "RESET", UDim2.new(0.5, -12, 0, 26), UDim2.fromOffset(8, 212))
 		resetBtn.TextColor3 = C.bad
-		local saveBtn = winBtn(R, "SAVE", UDim2.new(0.33, -8, 0, 26), UDim2.new(0.33, 0, 0, 212))
-		local shareBtn = winBtn(R, "SHARE", UDim2.new(0.33, -8, 0, 26), UDim2.new(0.66, 0, 0, 212))
+		local saveBtn = winBtn(R, "SAVE", UDim2.new(0.5, -12, 0, 26), UDim2.new(0.5, 4, 0, 212))
 
 		smart.MouseButton1Click:Connect(function()
 			local ping = LocalPlayer:GetNetworkPing()
@@ -2630,77 +2421,12 @@ local function makeAhk(kind, winOffset, btnPos)
 			A.run()
 		end)
 		resetBtn.MouseButton1Click:Connect(function()
-			A.reset()
-			rebuild()
-			A.status("Resetado", C.good)
+			A.reset(); rebuild(); A.status("Resetado", C.good)
 		end)
 		saveBtn.MouseButton1Click:Connect(function()
 			local ok = writeF(fileName, A.export())
-			A.status(ok and "Salvo em AHKSkil/" .. fileName or "Não foi possível salvar (executor sem arquivos)", ok and C.good or C.bad)
+			A.status(ok and ("Salvo em AHKSkil/" .. fileName) or "Falha ao salvar", ok and C.good or C.bad)
 		end)
-
-		local share = new("Frame", {Size = UDim2.fromOffset(500, 210), Position = UDim2.fromOffset(30, 60), BackgroundColor3 = WIN_BG,
-			Visible = false, ZIndex = 40}, W)
-		round(share, 10)
-		stroke(share, PURPLE, 1.5)
-		txt(share, "SHARE: copie o texto abaixo ou cole uma config e toque em Importar", 10, PURPLE, F_BOLD,
-			{Size = UDim2.new(1, -20, 0, 20), Position = UDim2.fromOffset(10, 6), ZIndex = 41})
-		local shScroll = new("ScrollingFrame", {Size = UDim2.new(1, -20, 0, 120), Position = UDim2.fromOffset(10, 30),
-			BackgroundColor3 = WIN_ROW, BorderSizePixel = 0, ScrollBarThickness = 3, CanvasSize = UDim2.new(),
-			AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 41}, share)
-		round(shScroll, 6)
-		local shBox = new("TextBox", {Size = UDim2.new(1, -8, 0, 100), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
-			TextColor3 = C.text, Font = Enum.Font.Code, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left,
-			TextYAlignment = Enum.TextYAlignment.Top, MultiLine = true, ClearTextOnFocus = false, TextWrapped = true,
-			Text = "", ZIndex = 42}, shScroll)
-		local shMsg = txt(share, "", 9, C.good, Enum.Font.Code, {Size = UDim2.new(1, -20, 0, 14), Position = UDim2.fromOffset(10, 154), ZIndex = 41})
-		local shCopy = winBtn(share, "COPIAR", UDim2.fromOffset(110, 28), UDim2.fromOffset(10, 172))
-		local shImp = winBtn(share, "IMPORTAR", UDim2.fromOffset(110, 28), UDim2.fromOffset(128, 172), C.accent)
-		local shClose = winBtn(share, "FECHAR", UDim2.fromOffset(110, 28), UDim2.new(1, -120, 0, 172))
-		for _, b in ipairs({shCopy, shImp, shClose}) do b.ZIndex = 41 end
-		shareBtn.MouseButton1Click:Connect(function()
-			shBox.Text = A.export()
-			shMsg.Text = ""
-			share.Visible = true
-		end)
-		shClose.MouseButton1Click:Connect(function() share.Visible = false end)
-		shCopy.MouseButton1Click:Connect(function()
-			local ok = pcall(function() setclipboard(shBox.Text) end)
-			shMsg.Text = ok and "Copiado!" or "Executor sem setclipboard: selecione e copie o texto"
-			shMsg.TextColor3 = ok and C.good or C.bad
-		end)
-		shImp.MouseButton1Click:Connect(function()
-			local ok, err = A.import(shBox.Text)
-			if ok then
-				share.Visible = false
-				rebuild()
-				A.status("Config importada", C.good)
-			else
-				shMsg.Text = tostring(err)
-				shMsg.TextColor3 = C.bad
-			end
-		end)
-
-		if kind == "Combo" then
-			local macroTog = winBtn(W, "MACRO", UDim2.fromOffset(56, 24), UDim2.new(1, -100, 0, 5))
-			local function setMacroBtn(on)
-				if on and not A.MacroBtn then
-					local b = new("TextButton", {Size = UDim2.fromOffset(70, 36), Position = UDim2.fromScale(0.85, 0.4),
-						BackgroundColor3 = WIN_BG, Text = "MACRO", TextColor3 = PURPLE, Font = Enum.Font.GothamBlack,
-						TextSize = 12, AutoButtonColor = false, ZIndex = 46}, Gui)
-					round(b, 8)
-					stroke(b, Color3.fromRGB(150, 100, 255), 1.5)
-					makeDrag(b, function() A.run() end)
-					A.MacroBtn = b
-				elseif not on and A.MacroBtn then
-					A.MacroBtn:Destroy()
-					A.MacroBtn = nil
-				end
-				macroTog.TextColor3 = A.MacroBtn and C.good or PURPLE
-			end
-			macroTog.MouseButton1Click:Connect(function() setMacroBtn(not A.MacroBtn) end)
-			setMacroBtn(A.MacroBtn ~= nil or true)
-		end
 
 		txt(L, "MODO:", 10, C.text, F_BOLD, {Size = UDim2.new(0.3, 0, 0, 22), Position = UDim2.fromOffset(10, 6)})
 		local modBtn = winBtn(L, "", UDim2.fromOffset(150, 22), UDim2.new(1, -160, 0, 6))
@@ -2745,14 +2471,10 @@ local function makeAhk(kind, winOffset, btnPos)
 				local dBox, hBox = box(54, "Delay", cfg.delay), box(112, "Hold", cfg.hold)
 				delayBoxes[id], holdBoxes[id] = dBox, hBox
 				dBox.FocusLost:Connect(function()
-					cfg.delay = numTxt(dBox.Text, DEF_T)
-					dBox.Text = cfg.delay .. "s"
-					redrawQueue()
+					cfg.delay = numTxt(dBox.Text, DEF_T); dBox.Text = cfg.delay .. "s"; redrawQueue()
 				end)
 				hBox.FocusLost:Connect(function()
-					cfg.hold = numTxt(hBox.Text, DEF_T)
-					hBox.Text = cfg.hold .. "s"
-					redrawQueue()
+					cfg.hold = numTxt(hBox.Text, DEF_T); hBox.Text = cfg.hold .. "s"; redrawQueue()
 				end)
 				local set
 				set = miniSwitch(row, UDim2.new(1, -48, 0.5, -10), function()
@@ -2818,9 +2540,12 @@ end)
 onCleanup(function() ahkSoru.set(false); ahkCombo.set(false) end)
 
 -- ==========================================================
--- FZ / FC  (F da Portal -> Z  |  F da Portal -> Sanguine Art C)
+-- FZ / FC
 -- ==========================================================
-local FZ = {mode = nil, armed = false, delayZ = 0.15, delayC = 0.3, delayD = 0.15, floatBtn = nil, pick = {cat = "Estilo", key = "Z"}}
+local FZ = {
+	mode = nil, armed = false, delayZ = 0.15, delayC = 0.3, delayD = 0.15,
+	floatBtn = nil, pick = {cat = "Estilo", key = "Z", applied = true}, aimbot = false
+}
 
 local function fzRefreshFloat()
 	local b = FZ.floatBtn
@@ -2847,65 +2572,64 @@ local function fzCreateFloat(text)
 end
 local function fzSetMode(m)
 	FZ.mode = m
-	if m then
-		fzCreateFloat(m == "FD" and "FZ\nDark" or "F\nPortal")
-	else
-		FZ.armed = false
-		fzDestroyFloat()
-	end
+	if m then fzCreateFloat(m == "FD" and "FZ\nDark" or "F\nPortal")
+	else FZ.armed = false; fzDestroyFloat() end
 end
 onCleanup(fzDestroyFloat)
 
 Triggers.on(function(name)
 	if name ~= "F" then return end
 	if not FZ.mode or not FZ.armed then return end
-	if FZ.mode == "FP" and not portalEquipped() then
-		Log("F detectado, mas a Portal não está equipada (atual: " .. heldToolName() .. ")")
-		return
-	end
+	if FZ.mode == "FP" and not portalEquipped() then return end
 	if not Lock.acquire() then return end
-	local ok, err = pcall(function()
+	pcall(function()
 		if FZ.mode == "FD" then
 			local held = string.lower(heldToolName())
-			if not string.find(held, "dark", 1, true) then
-				Log("FZ Dark: a fruta Dark não está na mão (atual: " .. heldToolName() .. ")")
-				return
-			end
+			if not string.find(held, "dark", 1, true) then return end
 			task.wait(FZ.delayD)
 			equipSmart("melee")
 			task.wait(0.12)
-			if Cfg.faceCam then faceCamera() end
+			if Cfg.faceCam or FZ.aimbot then faceCamera() end
 			Skills.press("Z")
 		else
+			if not FZ.pick.applied or not FZ.pick.key then return end
 			task.wait(0.15)
 			local what = ({Estilo = "melee", Fruta = "fruit", Espada = "sword", Arma = "gun"})[FZ.pick.cat] or "melee"
 			equipSmart(what)
 			task.wait(0.15)
-			if Cfg.faceCam then faceCamera() end
+			if FZ.aimbot then
+				installCombatHook()
+				AimState.FZSkillAimEnabled = true
+				AimState.CurrentTargetHRP = getAimTargetHRP(AimState.Range)
+			end
+			if Cfg.faceCam or FZ.aimbot then faceCamera() end
 			Skills.press(FZ.pick.key)
+			if FZ.aimbot then
+				task.delay(0.4, function() AimState.FZSkillAimEnabled = false end)
+			end
 		end
 	end)
 	Lock.release(1)
-	if not ok then Log("FZ/FC erro: " .. tostring(err)) end
 end)
 
 local function pickWindow(title, groups, pos, onPick, actions)
-	local W = new("Frame", {Size = UDim2.fromOffset(300, 60 + #groups * 50 + (actions and 36 or 0)), Position = pos,
+	local W = new("Frame", {Size = UDim2.fromOffset(310, 66 + #groups * 50 + (actions and 64 or 0)), Position = pos,
 		BackgroundColor3 = WIN_BG, BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 30}, Gui)
 	round(W, 12)
 	stroke(W, Color3.fromRGB(120, 70, 230), 1.5)
 	local H = new("Frame", {Size = UDim2.new(1, -40, 0, 34), BackgroundTransparency = 1}, W)
-	txt(H, title, 12, PURPLE, F_BOLD, {Size = UDim2.new(1, 0, 1, 0), Position = UDim2.fromOffset(12, 0)})
+	txt(H, title, 11, PURPLE, F_BOLD, {Size = UDim2.new(1, 0, 1, 0), Position = UDim2.fromOffset(12, 0), TextTruncate = Enum.TextTruncate.AtEnd})
 	makeDrag(H, nil, W)
 	winBtn(W, "-", UDim2.fromOffset(26, 22), UDim2.new(1, -32, 0, 6)).MouseButton1Click:Connect(function() W.Visible = false end)
 	local btns = {}
 	for gi, g in ipairs(groups) do
 		local y = 40 + (gi - 1) * 50
-		txt(W, g.name, 10, C.dim, F_MED, {Size = UDim2.fromOffset(280, 14), Position = UDim2.fromOffset(12, y)})
+		txt(W, g.name, 10, C.dim, F_MED, {Size = UDim2.fromOffset(290, 14), Position = UDim2.fromOffset(12, y)})
 		local n = #g.items
-		local w = math.floor((276 - (n - 1) * 4) / n)
+		local w = math.floor((286 - (n - 1) * 4) / n)
 		for i, it in ipairs(g.items) do
-			local b = winBtn(W, it, UDim2.fromOffset(w, 24), UDim2.fromOffset(12 + (i - 1) * (w + 4), y + 16))
+			local b = winBtn(W, it, UDim2.fromOffset(w, 24), UDim2.fromOffset(12 + (i - 1) * (w + 4), y + 16),
+				(g.value == it) and C.accent or WIN_BOX)
 			b.MouseButton1Click:Connect(function()
 				g.value = it
 				for _, bb in ipairs(btns) do
@@ -2917,11 +2641,11 @@ local function pickWindow(title, groups, pos, onPick, actions)
 		end
 	end
 	if actions then
-		local ay = 40 + #groups * 50 + 2
-		local aw = math.floor((276 - (#actions - 1) * 4) / #actions)
+		local ay = 40 + #groups * 50 + 4
+		local aw = math.floor((286 - (#actions - 1) * 4) / #actions)
 		for i, ac in ipairs(actions) do
 			local b = winBtn(W, ac.label, UDim2.fromOffset(aw, 26), UDim2.fromOffset(12 + (i - 1) * (aw + 4), ay), ac.color)
-			b.MouseButton1Click:Connect(ac.fn)
+			b.MouseButton1Click:Connect(function() if ac.fn then ac.fn(b) end end)
 		end
 	end
 	local api = {Win = W}
@@ -2942,7 +2666,7 @@ end
 -- ABAS
 -- ==========================================================
 addCategory("Combate")
-local tAhk = addTab("AHK SKIL", "A")
+local tLegit = addTab("Legit", "L")
 local tFz = addTab("FZ/FC", "F")
 local tMac = addTab("Macro", "M")
 local tMov = addTab("Movimento", "V")
@@ -2955,44 +2679,97 @@ addCategory("Sistema")
 local tFlags = addTab("Flags", "#")
 local tCfg = addTab("Config", "*")
 
--- ---------------- AHK SKIL ----------------
+-- ---------------- LEGIT ----------------
 xpcall(function()
-	local s1 = tAhk:Section(1, "AHK Soru")
-	s1:Status("Ao usar o Soru, troca de arma e usa as skills escolhidas na janela.")
-	s1:Toggle({label = "Ativar AHK Soru (janela)", key = "ahk.soru", default = false,
+	local s1 = tLegit:Section(1, "Soru AHK")
+	s1:Status("Ao usar Soru, abre a janela de skills e permite ativar/desativar Aim nas skills.")
+	s1:Toggle({label = "Soru AHK", key = "ahk.soru", default = false,
 		onChange = function(v) ahkSoru.set(v) end})
 	s1:Toggle({label = "Detectar Soru pelo movimento", key = "cfg.soruMove", default = true,
 		onChange = function(v) Cfg.soruMove = v end})
-	local sAim = tAhk:Section(1, "Soru Aim")
-	sAim:Toggle({label = "Soru Aim", key = "ahk.soruaim", default = false,
-		onChange = function(v) SoruAim.SetEnabled(v) end})
-	sAim:Slider({label = "Alcance Soru Aim", key = "ahk.soruaim.range", min = 50, max = 800, step = 10, default = 350,
-		onChange = function(v) SoruAim.Range = v end})
-	sAim:Status("Redireciona a mira das skills para o alvo mais próximo dentro do alcance.")
-	local s2 = tAhk:Section(1, "AHK Combo")
-	s2:Status("Monte a fila e toque no botão MACRO (ou RODAR FILA) para executar.")
+
+	local sAim = tLegit:Section(1, "Silent Aim")
+	local playerDropdown = nil
+	sAim:Toggle({label = "Silent Aim", key = "legit.silentaim", default = false,
+		onChange = function(v)
+			AimState.SilentAimEnabled = v
+			if v then installCombatHook() end
+		end})
+	sAim:Dropdown({label = "Modo de Alvo", key = "legit.aimmode", options = {"Nearest", "Selected"}, default = "Nearest",
+		onChange = function(v) AimState.TargetMode = v end})
+	local function getPlayerNames()
+		local t = {"None"}
+		for _, p in ipairs(Players:GetPlayers()) do
+			if p ~= LocalPlayer then t[#t + 1] = p.Name end
+		end
+		return t
+	end
+	playerDropdown = sAim:Dropdown({label = "Jogador do Servidor", key = "legit.targetplayer", default = "None",
+		options = getPlayerNames,
+		onChange = function(v)
+			AimState.SelectedPlayerName = v or "None"
+			if v and v ~= "None" then AimState.TargetMode = "Selected" end
+		end})
+	sAim:Button({label = "Atualizar Jogadores", onClick = function()
+		if playerDropdown then playerDropdown.Set("None", true) end
+	end})
+	sAim:Slider({label = "Alcance Silent Aim", key = "legit.aimrange", min = 50, max = 900, step = 10, default = 450,
+		onChange = function(v) AimState.Range = v end})
+
+	local sM1 = tLegit:Section(2, "M1 Magnet")
+	sM1:Toggle({label = "M1 Magnet", key = "legit.m1magnet", default = false,
+		onChange = function(v)
+			AimState.M1MagnetEnabled = v
+			if v then installCombatHook() end
+		end})
+	sM1:Slider({label = "Alcance M1 Magnet", key = "legit.m1range", min = 15, max = 250, step = 5, default = 80,
+		onChange = function(v) AimState.M1MagnetRange = v end})
+
+	local s2 = tLegit:Section(2, "AHK Combo")
 	s2:Toggle({label = "Ativar AHK Combo (janela)", key = "ahk.combo", default = false,
 		onChange = function(v) ahkCombo.set(v) end})
-	local s3 = tAhk:Section(2, "Envio das teclas")
+
+	local s3 = tLegit:Section(2, "Envio das teclas")
 	s3:Dropdown({label = "Método", key = "cfg.send", options = {"Auto", "Toque", "Sinal", "Tecla", "Executor"}, default = "Auto",
 		onChange = function(v) Cfg.sendMode = v end})
-	s3:Status("Auto: acha sozinho os botões Usar das skills ([Z] [X] [C] [V] [F]) e aperta por sinal, sem mouse na tela. Só use outro método se a skill não sair.")
-end, function(e) Log("Erro numa aba: " .. tostring(e)) end)
+end, function(e) Log("Erro na aba Legit: " .. tostring(e)) end)
 
 -- ---------------- FZ/FC ----------------
 xpcall(function()
 	local fpTog, fdTog
-	local fpWin = pickWindow("SKILL F PORTAL  (o que sai depois do F)", {
-		{id = "cat", name = "Categoria", items = {"Estilo", "Fruta", "Espada", "Arma"}, value = "Estilo"},
-		{id = "key", name = "Skill", items = {"Z", "X", "C", "V", "F"}, value = "Z"},
+	local tempPick = {cat = Store.get("fp.cat") or "Estilo", key = Store.get("fp.key") or "Z"}
+	FZ.pick.cat = tempPick.cat
+	FZ.pick.key = tempPick.key
+	FZ.pick.applied = true
+
+	local aimBtnRef = nil
+	local fpWin = pickWindow("F PORTAL  (Skills & Aimbot)", {
+		{id = "cat", name = "Categoria", items = {"Estilo", "Fruta", "Espada", "Arma"}, value = tempPick.cat},
+		{id = "key", name = "Skill", items = {"Z", "X", "C", "V", "F"}, value = tempPick.key},
 	}, UDim2.fromScale(0.35, 0.3), function(id, v)
-		FZ.pick[id] = v
-		Store.set("fp." .. id, v)
-	end)
-	FZ.pick.cat = Store.get("fp.cat") or "Estilo"
-	FZ.pick.key = Store.get("fp.key") or "Z"
-	fpWin.set("cat", FZ.pick.cat)
-	fpWin.set("key", FZ.pick.key)
+		tempPick[id] = v
+	end, {
+		{label = "APLICAR SKILL", color = C.accent, fn = function()
+			FZ.pick.cat = tempPick.cat
+			FZ.pick.key = tempPick.key
+			FZ.pick.applied = true
+			Store.set("fp.cat", tempPick.cat)
+			Store.set("fp.key", tempPick.key)
+			Log("F Portal aplicado: " .. tostring(tempPick.cat) .. " " .. tostring(tempPick.key))
+		end},
+		{label = "REMOVER SKILL", color = Color3.fromRGB(130, 45, 65), fn = function()
+			FZ.pick.applied = false
+			Log("F Portal skill removida")
+		end},
+		{label = FZ.aimbot and "AIMBOT: ON" or "AIMBOT: OFF", color = FZ.aimbot and C.good or WIN_BOX, fn = function(btn)
+			FZ.aimbot = not FZ.aimbot
+			btn.Text = FZ.aimbot and "AIMBOT: ON" or "AIMBOT: OFF"
+			btn.BackgroundColor3 = FZ.aimbot and C.good or WIN_BOX
+			if FZ.aimbot then installCombatHook() end
+		end},
+	})
+	aimBtnRef = fpWin
+
 	local s1 = tFz:Section(1, "Skill F Portal")
 	fpTog = s1:Toggle({label = "Skill F Portal", key = "fp.on", default = false, onChange = function(v)
 		if v then
@@ -3003,7 +2780,8 @@ xpcall(function()
 		end
 		fpWin.show(v)
 	end})
-	s1:Status("Segure a Portal, use o F. Escolha na janela qual skill sai depois: Estilo, Fruta, Espada ou Arma + Z, X, C, V ou F.")
+	s1:Status("Abra a janela para Aplicar/Remover a skill selecionada e ligar/desligar o Aimbot do F Portal.")
+
 	local s5 = tFz:Section(1, "FZ Dark")
 	fdTog = s5:Toggle({label = "Ativar FZ Dark", key = "fd.on", default = false, onChange = function(v)
 		if v then
@@ -3013,19 +2791,9 @@ xpcall(function()
 			fzSetMode(nil)
 		end
 	end})
-	s5:Status("Segure a fruta Dark, use o F. O script troca para o estilo de luta e usa o Z.")
 	local s3 = tFz:Section(2, "Opções")
 	s3:Toggle({label = "Virar para a câmera antes", key = "fz.face", default = false, onChange = function(v) Cfg.faceCam = v end})
-	local s4 = tFz:Section(2, "Diagnóstico")
-	local fzInfo = s4:Status("...")
-	task.spawn(function()
-		while Alive do
-			local f = Skills.slots.F.obj and "botão F: achado" or "botão F: não achado (abra o painel de skills)"
-			fzInfo.Set("Arma na mão: " .. heldToolName() .. "\n" .. f, Skills.slots.F.obj and C.good or C.gold)
-			task.wait(0.5)
-		end
-	end)
-end, function(e) Log("Erro numa aba: " .. tostring(e)) end)
+end, function(e) Log("Erro na aba FZ/FC: " .. tostring(e)) end)
 
 -- ---------------- MACRO ----------------
 xpcall(function()
@@ -3034,10 +2802,7 @@ xpcall(function()
 	local errs = nil
 	local editor = nil
 	local function refreshInfo()
-		local state
-		if not Macro.On then state = "desligado"
-		elseif Macro.count > 0 then state = "ATIVO"
-		else state = "ligado, mas o arquivo não tem macros (inativo)" end
+		local state = not Macro.On and "desligado" or (Macro.count > 0 and "ATIVO" or "sem macros")
 		info.Set("Arquivo: workspace/AHKSkil/hotkey.txt\nMacros: " .. Macro.count .. "   Erros: " .. #Macro.errors .. "\nEstado: " .. state,
 			(Macro.On and Macro.count > 0) and C.good or C.dim)
 		if errs then
@@ -3047,22 +2812,16 @@ xpcall(function()
 	end
 	Macro.onReload = refreshInfo
 	s1:Toggle({label = "Ativar macros do arquivo", key = "macro.on", default = false, onChange = function(v)
-		Macro.On = v
-		refreshInfo()
+		Macro.On = v; refreshInfo()
 	end})
 	s1:Button({label = "Salvar editor no arquivo", primary = true, onClick = function()
-		if editor then
-			writeF("hotkey.txt", editor.Text)
-			Macro.reload(editor.Text)
-		end
+		if editor then writeF("hotkey.txt", editor.Text); Macro.reload(editor.Text) end
 	end})
 	s1:Button({label = "Recarregar do arquivo", onClick = function()
-		local cur = readF("hotkey.txt")
-		if cur then Macro.reload(cur) end
+		local cur = readF("hotkey.txt"); if cur then Macro.reload(cur) end
 	end})
 	s1:Button({label = "Restaurar modelo", onClick = function()
-		writeF("hotkey.txt", HOTKEY_TEMPLATE)
-		Macro.reload(HOTKEY_TEMPLATE)
+		writeF("hotkey.txt", HOTKEY_TEMPLATE); Macro.reload(HOTKEY_TEMPLATE)
 	end})
 	local s2 = tMac:Section(1, "Erros do arquivo")
 	errs = s2:Status("...")
@@ -3077,7 +2836,7 @@ xpcall(function()
 		Text = Macro.text or "", ZIndex = 5}, ed)
 	new("UIPadding", {PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 4)}, editor)
 	refreshInfo()
-end, function(e) Log("Erro numa aba: " .. tostring(e)) end)
+end, function(e) Log("Erro na aba Macro: " .. tostring(e)) end)
 
 -- ---------------- GLITCHES ----------------
 xpcall(function()
@@ -3115,37 +2874,49 @@ xpcall(function()
 	sDia:Keybind({label = "Keybind Diamond", key = "gl.dia.kb", default = nil,
 		onPress = function() applyGlitchBoost(Glitches.diamond, "Diamond [Keybind]") end,
 		onChange = function(v) Glitches.diamond.keybind = v end})
-end, function(e) Log("Erro numa aba: " .. tostring(e)) end)
+end, function(e) Log("Erro na aba Glitches: " .. tostring(e)) end)
 
--- ---------------- SKIN ----------------
+-- ---------------- SKIN (cor da fruta corrigida) ----------------
 xpcall(function()
+	local savedPreset = Store.get("skin.preset") or "Purple"
+	Skin.SelectedPreset = savedPreset
+	Skin.Color = PresetColor[savedPreset] or Presets[2][2]
+
 	local skWin = pickWindow("SKIN DA FRUTA  (só quando ela está na mão)", {
-		{id = "p1", name = "Cores", items = {"White", "Purple", "Red", "Divine"}, value = "Purple"},
-		{id = "p2", name = "Mais cores", items = {"Cosmic Nebula", "Electric Pink", "Sunset Horizon", "Black"}, value = nil},
-	}, UDim2.fromScale(0.35, 0.25), function(id, v)
+		{id = "p1", name = "Cores", items = {"White", "Purple", "Red", "Divine"}, value = savedPreset},
+		{id = "p2", name = "Mais cores", items = {"Cosmic Nebula", "Electric Pink", "Sunset Horizon", "Black"}, value = savedPreset},
+	}, UDim2.fromScale(0.35, 0.25), function(_, v)
+		Skin.SelectedPreset = v
 		Skin.Color = PresetColor[v] or Skin.Color
 		Store.set("skin.preset", v)
-		skWin.set(id == "p1" and "p2" or "p1", nil)
+		if Skin.Enabled then task.spawn(skScan) end
 	end, {
 		{label = "APLICAR COR", color = Color3.fromRGB(70, 40, 160), fn = function()
 			Skin.Enabled = true
+			skRestoreAll()
 			task.spawn(skScan)
+			Log("Cor da fruta aplicada: " .. tostring(Skin.SelectedPreset))
 		end},
 		{label = "REMOVER COR", color = Color3.fromRGB(120, 40, 60), fn = function()
 			Skin.Enabled = false
 			skRestoreAll()
+			Log("Cor da fruta removida")
 		end},
 	})
-	local saved = Store.get("skin.preset") or "Purple"
-	Skin.Color = PresetColor[saved] or Skin.Color
-	skWin.set("p1", saved)
-	skWin.set("p2", saved)
+
 	local s1 = tSkin:Section(1, "Skin da fruta")
 	s1:Toggle({label = "Trocar skin da fruta", key = "skin.on", default = false, onChange = function(v)
 		skWin.show(v)
-		if not v then Skin.Enabled = false; skRestoreAll() end
+		if v then
+			Skin.Enabled = true
+			task.spawn(skScan)
+		else
+			Skin.Enabled = false
+			skRestoreAll()
+		end
 	end})
-	s1:Status("Escolha a cor na janela e toque em APLICAR COR (ou REMOVER COR). Só muda a fruta quando ela está na mão.")
+	s1:Status("Escolha a cor e toque em APLICAR COR ou REMOVER COR.")
+
 	local s2 = tSkin:Section(2, "Visual falso (só você vê)")
 	s2:Toggle({label = "Korblox falso", key = "skin.korblox", default = false, onChange = function(v)
 		Cosm.Korblox = v; cosmApply()
@@ -3153,7 +2924,7 @@ xpcall(function()
 	s2:Toggle({label = "Headless falso", key = "skin.headless", default = false, onChange = function(v)
 		Cosm.Headless = v; cosmApply()
 	end})
-end, function(e) Log("Erro numa aba: " .. tostring(e)) end)
+end, function(e) Log("Erro na aba Skin: " .. tostring(e)) end)
 
 -- ---------------- FONTES ----------------
 xpcall(function()
@@ -3172,17 +2943,13 @@ xpcall(function()
 		if v == "Padrão (original)" then Fonts.restore() else Fonts.apply(v) end
 	end})
 	s1:Button({label = "Recarregar lista do arquivo", onClick = function()
-		Fonts.loadList()
-		refreshInfo()
+		Fonts.loadList(); refreshInfo()
 	end})
 	s1:Button({label = "Voltar à fonte original", onClick = function()
-		Fonts.restore()
-		sel.Set("Padrão (original)", false)
+		Fonts.restore(); sel.Set("Padrão (original)", false)
 	end})
 	refreshInfo()
-	local s2 = tFont:Section(2, "Como usar")
-	s2:Status("Edite o arquivo fonts.txt (uma fonte por linha) e toque em Recarregar. Aceita nomes de Enum.Font (Arcade, Fantasy, SciFi...) ou rbxasset://fonts/families/<Nome>.json. A fonte é aplicada na interface do jogo, incluindo botões novos.")
-end, function(e) Log("Erro numa aba: " .. tostring(e)) end)
+end, function(e) Log("Erro na aba Fontes: " .. tostring(e)) end)
 
 -- ---------------- MODS ----------------
 xpcall(function()
@@ -3197,7 +2964,7 @@ xpcall(function()
 	end})
 	s2:Slider({label = "Stretch Resolution %", key = "mod.stretch", min = 40, max = 100, step = 1, default = 100,
 		onChange = Mods.stretch})
-end, function(e) Log("Erro numa aba: " .. tostring(e)) end)
+end, function(e) Log("Erro na aba Mods: " .. tostring(e)) end)
 
 -- ---------------- FLAGS ----------------
 xpcall(function()
@@ -3225,6 +2992,151 @@ xpcall(function()
 	s3:Toggle({label = "Usar lista oficial (internet)", key = "flags.official", default = true, onChange = function(v) Flags.opts.useOfficial = v end})
 	s3:Toggle({label = "Confirmar valor aplicado", key = "flags.verify", default = true, onChange = function(v) Flags.opts.verify = v end})
 	s3:Toggle({label = "Bloquear flags de crash", key = "flags.risky", default = true, onChange = function(v) Flags.opts.blockRisky = v end})
+
+	local s4 = tFlags:Section(2, "Resultado")
+	local resStatus = s4:Status("Aguardando injeção...")
+	local barHolder = s4:Custom(8)
+	local barBg = new("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(32, 32, 38), BorderSizePixel = 0, ZIndex = 4}, barHolder)
+	round(barBg, 4)
+	local bar = new("Frame", {Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.accent, BorderSizePixel = 0, ZIndex = 5}, barBg)
+	round(bar, 4)
+
+	local s5 = tFlags:Section(2, "Falhas")
+	local failHolder = s5:Custom(130)
+	local failList = new("ScrollingFrame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(14, 14, 20), BorderSizePixel = 0,
+		ScrollBarThickness = 3, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 4}, failHolder)
+	round(failList, 6)
+	new("UIListLayout", {Padding = UDim.new(0, 1), SortOrder = Enum.SortOrder.LayoutOrder}, failList)
+	local shown = 0
+	local function clearFails()
+		for _, c in ipairs(failList:GetChildren()) do if c:IsA("TextLabel") then c:Destroy() end end
+		shown = 0
+	end
+	local function addFail(res)
+		if shown >= 400 then return end
+		shown = shown + 1
+		local l = txt(failList, res.name .. " = " .. tostring(res.val) .. "  (" .. tostring(res.reason) .. ")", 10, C.bad, Enum.Font.Code,
+			{Size = UDim2.new(1, -6, 0, 13), ZIndex = 5, TextTruncate = Enum.TextTruncate.AtEnd, LayoutOrder = shown})
+		l.Position = UDim2.fromOffset(4, 0)
+	end
+	local function showStats(st, done)
+		local lines = {
+			"Únicas: " .. st.total .. "   Duplicadas removidas: " .. st.dup,
+			"Aplicadas OK: " .. st.ok .. "   Confirmadas: " .. st.confirmed,
+			"Inexistentes: " .. st.missing .. "   Risco: " .. st.risky .. "   Recusadas: " .. st.refused,
+			"Lista oficial: " .. (st.official and ("sim (" .. Flags.OfficialCount .. " nomes)") or "indisponível"),
+		}
+		if st.extra > 0 then lines[#lines + 1] = "+" .. st.extra .. " acima do limite ignoradas" end
+		resStatus.Set(table.concat(lines, "\n"), done and (st.ok > 0 and C.good or C.gold) or C.dim)
+	end
+	local function runFlags(detailed)
+		if Flags.Busy then return end
+		local content = flagBox.Text
+		if trim(content) == "" then resStatus.Set("Nenhuma flag colada!", C.bad) return end
+		writeRoot(FLAGS_SAVE, content)
+		Flags.Busy = true
+		clearFails()
+		bar.Size = UDim2.fromScale(0, 1)
+		resStatus.Set("Aplicando flags com segurança...", C.dim)
+		task.spawn(function()
+			local ok, err = pcall(function()
+				local st = Flags.run(content, function(i, n, res, stats)
+					bar.Size = UDim2.fromScale(i / math.max(1, n), 1)
+					if res.status ~= "ok" then addFail(res) end
+					if detailed or i % 25 == 0 or i == n then showStats(stats, false) end
+				end)
+				bar.Size = UDim2.fromScale(1, 1)
+				showStats(st, true)
+			end)
+			if not ok then resStatus.Set("Erro: " .. tostring(err), C.bad) end
+			Flags.Busy = false
+		end)
+	end
+	local s2 = tFlags:Section(1, "Ações")
+	s2:Button({label = "Injetar tudo", primary = true, onClick = function() runFlags(false) end})
+	s2:Button({label = "Linha a linha (detalhado)", onClick = function() runFlags(true) end})
+	s2:Button({label = "Copiar só as válidas", onClick = function()
+		local out, n = Flags.exportValid()
+		if n == 0 then resStatus.Set("Nenhuma flag válida ainda.", C.gold) return end
+		writeF("flags_validas.json", out)
+		pcall(function() setclipboard(out) end)
+		resStatus.Set(n .. " flags válidas copiadas/salvas.", C.good)
+	end})
+	s2:Button({label = "Copiar falhas", onClick = function()
+		local out = ""
+		for _, r in ipairs(Flags.Results) do
+			if r.status ~= "ok" then out = out .. r.name .. " = " .. tostring(r.val) .. "  (" .. tostring(r.reason) .. ")\n" end
+		end
+		pcall(function() setclipboard(out ~= "" and out or "Nenhuma falha.") end)
+	end})
+	s2:Button({label = "Limpar", onClick = function()
+		if Flags.Busy then return end
+		flagBox.Text = ""; clearFails(); Flags.Results = {}; bar.Size = UDim2.fromScale(0, 1)
+		resStatus.Set("Limpo!", C.dim)
+		pcall(function() if delfile then delfile(FLAGS_SAVE) end end)
+	end})
+end, function(e) Log("Erro na aba Flags: " .. tostring(e)) end)
+
+-- ---------------- CONFIG ----------------
+xpcall(function()
+	local s1 = tCfg:Section(1, "Interface")
+	s1:Keybind({label = "Abrir/fechar janela", key = "ui.key", default = "RightShift", onPress = function()
+		Main.Visible = not Main.Visible; Popup.close()
+	end})
+	s1:Slider({label = "Tamanho da janela %", key = "ui.scale", min = 60, max = 130, step = 5, default = 100, onChange = function(v)
+		UserScale = v / 100; fitScale()
+	end})
+	s1:Button({label = "Salvar perfil agora", primary = true, onClick = function()
+		Store.flush(); Log("perfil salvo: " .. Store.current)
+	end})
+	local s2 = tCfg:Section(1, "Script")
+	s2:Button({label = "Destruir script", onClick = function()
+		if genv.AHKSkilCleanup then genv.AHKSkilCleanup() end
+	end})
+	local s3 = tCfg:Section(2, "Registro")
+	local logS = s3:Status("-")
+	LogHook = function(t) logS.Set(t, C.dim) end
+	LogHook(table.concat(LogLines, "\n"))
+end, function(e) Log("Erro na aba Config: " .. tostring(e)) end)
+
+-- ==========================================================
+-- MOVIMENTO E FINAL
+-- ==========================================================
+xpcall(function()
+	local s1 = tMov:Section(1, "Dash / Jump")
+	local dj = {on = false, last = 0}
+	s1:Toggle({label = "Dash -> Jump automático", key = "mov.dashjump", default = false, onChange = function(v) dj.on = v end})
+	Triggers.on(function(name)
+		if name ~= "Soru" or not dj.on or os.clock() - dj.last < 0.5 then return end
+		dj.last = os.clock()
+		local ch = LocalPlayer.Character
+		local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+		if hum then
+			pcall(function() hum.Jump = true end)
+			pcall(function() hum:ChangeState(Enum.HumanoidStateType.Jumping) end)
+		end
+	end)
+end, function(e) Log("Erro na aba Movimento: " .. tostring(e)) end)
+
+local function Cleanup()
+	Alive = false
+	for _, fn in ipairs(Cleanups) do pcall(fn) end
+	for _, c in ipairs(Conns) do pcall(function() c:Disconnect() end) end
+	Conns = {}
+	genv.AHKSkilOnRemote = nil
+	pcall(function() Gui:Destroy() end)
+end
+genv.AHKSkilCleanup = Cleanup
+
+setTab("Legit")
+Main.Visible = true
+Log("LEGIT v2 carregado")
+
+end, function(e) return tostring(e) .. "\n" .. tostring(debug and debug.traceback and debug.traceback() or "") end)
+if not __ok then
+	warn("[LEGIT] ERRO AO CARREGAR: " .. tostring(__err))
+end
+ange = function(v) Flags.opts.blockRisky = v end})
 
 	local s4 = tFlags:Section(2, "Resultado")
 	local resStatus = s4:Status("Aguardando injeção...")
